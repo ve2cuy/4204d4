@@ -14,15 +14,8 @@ dessin: couches
   Voir GUIDE.md, « Présentations animées ».
 -->
 <style>
-  /* Scène 1 : ouverture */
-  .s-ouverture { flex-direction: row; align-items: center; gap: 30px; padding-top: 70px; padding-bottom: 130px; }
-  .s1-texte { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
-  .s1-texte h1 { margin: 4px 0 0; font: 700 138px/1 var(--display); letter-spacing: -.035em; }
-  .s1-texte h1 span { display: block; }
-  .s1-texte h1 small { display: block; margin-top: 12px; font-size: 70px; font-weight: 600; letter-spacing: -.02em; }
-  .s1-texte p { margin: 6px 0 0; max-width: 700px; font-size: 34px; line-height: 1.4; color: var(--muted); }
+  /* Scène 1 : ouverture (le dessin; le reste est dans presentation.css) */
   .s1-pile { flex: none; width: 640px; height: 520px; overflow: visible; }
-  .scene.active .flotte { animation: p-flotte 6s ease-in-out calc(0s - var(--pos, 0s)) infinite; }
   .s1-pile .couche { fill: color-mix(in srgb, var(--c) 16%, var(--panel)); stroke: var(--c); stroke-width: 3; stroke-linejoin: round; }
   .s1-pile .trait { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 9; }
   .s1-pile text { font: 500 30px var(--mono); fill: var(--c); }
@@ -115,20 +108,6 @@ dessin: couches
   .chaine.large .noeud { width: 350px; gap: 10px; padding: 30px 14px 28px; }
   .chaine.large .noeud .ico { width: 124px; height: 86px; }
 
-  /* Scène 9 : à retenir */
-  .s9 { display: grid; grid-template-columns: 1fr 400px; gap: 50px; align-items: center; }
-  .retenir { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-  .retenir li { display: flex; align-items: center; gap: 22px; padding: 16px 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
-  .retenir strong { display: block; font: 600 29px/1.25 var(--display); }
-  .retenir small { display: block; margin-top: 3px; font-size: 21px; color: var(--muted); }
-  .retenir code { font-size: .92em; color: var(--c); }
-  .fiche { border-radius: 20px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 40px 70px -46px var(--amber); }
-  .fiche .vignette { position: relative; height: 190px; display: flex; align-items: center; justify-content: center; background: var(--panel-2); border-bottom: 1px solid var(--line); color: var(--amber); }
-  .fiche .vignette .ico { width: 190px; height: 130px; }
-  .fiche .vignette b { position: absolute; left: 20px; top: 16px; font: 500 26px/1 var(--mono); }
-  .fiche .info { padding: 20px 24px 24px; }
-  .fiche .info strong { display: block; font: 600 27px/1.3 var(--body); }
-  .fiche .info small { display: block; margin-top: 8px; font-size: 20px; line-height: 1.4; color: var(--muted); }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -146,7 +125,7 @@ dessin: couches
 <!-- 1. Ouverture -->
 <section class="scene s-ouverture" data-titre="Ouverture" data-duree="9">
   <p class="narration">Module 8. Le Dockerfile : la recette qui permet de construire ses propres images Docker.</p>
-  <div class="s1-texte">
+  <div class="o-texte">
     <span class="s-kicker" data-a="fondu" style="--t:.3s">420-4D4 · Serveurs Internet · module <b>08</b></span>
     <h1><span data-a="monte" style="--t:.5s"><b class="c-cyan" style="font-weight:inherit">D</b>ockerfile</span><small data-a="monte" style="--t:1s"><b class="c-amber" style="font-weight:inherit">I</b>ntroduction</small></h1>
     <p data-a="monte" style="--t:1.7s">De la recette à l'image : construire ses propres images Docker.</p>
@@ -426,7 +405,7 @@ dessin: couches
     <span class="s-kicker" data-a="fondu" style="--t:.2s">en résumé</span>
     <h2 data-a="monte" style="--t:.3s">À retenir</h2>
   </header>
-  <div class="s9">
+  <div class="s-bilan">
     <ul class="retenir">
       <li class="k-cyan" data-a="gauche" style="--t:1.3s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:1.7s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Le Dockerfile : la recette de l'image</strong><small>un fichier texte, reproductible</small></div></li>
       <li class="k-amber" data-a="gauche" style="--t:4.4s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:4.8s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong><code>FROM</code>, <code>RUN</code>, <code>CMD</code> : la base</strong><small>l'image de départ, la construction, le démarrage</small></div></li>

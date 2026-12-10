@@ -55,6 +55,8 @@
 }
 .p-affiche > :not(.p-affiche-dessin) { position: relative; }
 .p-affiche-titre { max-width: 1200px; font: 700 104px/1.02 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+/* Titre de plus de 28 caractères : plus petit, pour ne pas passer sur le dessin */
+.p-affiche .p-affiche-titre.long { max-width: 900px; font-size: 84px; line-height: 1.05; }
 .p-affiche-desc { max-width: 980px; font-size: 32px; line-height: 1.45; color: var(--muted); }
 .p-lancer {
   margin-top: 18px; display: inline-flex; align-items: center; gap: 22px; padding: 18px 34px 18px 20px; border-radius: 22px;
@@ -299,3 +301,27 @@ mark { padding: 0 .12em; border-radius: 6px; background: none; color: inherit; }
 /* Coche ou croix dans un rond */
 .rond { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
 .rond svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Scène d'ouverture (class="scene s-ouverture") : le titre à gauche (.o-texte), le dessin du module à droite */
+.s-ouverture { flex-direction: row; align-items: center; gap: 30px; padding-top: 70px; padding-bottom: 130px; }
+.o-texte { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+.o-texte h1 { margin: 4px 0 0; font: 700 138px/1 var(--display); letter-spacing: -.035em; }
+.o-texte h1 span { display: block; }
+.o-texte h1 small { display: block; margin-top: 12px; font-size: 70px; font-weight: 600; letter-spacing: -.02em; }
+.o-texte p { margin: 6px 0 0; max-width: 700px; font-size: 34px; line-height: 1.4; color: var(--muted); }
+.scene.active .flotte { animation: p-flotte 6s ease-in-out calc(0s - var(--pos, 0s)) infinite; }
+
+/* Scène « À retenir » (.s-bilan) : les points à gauche (.retenir), la fiche du document à droite (.fiche) */
+.s-bilan { display: grid; grid-template-columns: 1fr 400px; gap: 50px; align-items: center; }
+.retenir { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.retenir li { display: flex; align-items: center; gap: 22px; padding: 16px 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+.retenir strong { display: block; font: 600 29px/1.25 var(--display); }
+.retenir small { display: block; margin-top: 3px; font-size: 21px; color: var(--muted); }
+.retenir code { font-size: .92em; color: var(--c); }
+.fiche { border-radius: 20px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 40px 70px -46px var(--amber); }
+.fiche .vignette { position: relative; height: 190px; display: flex; align-items: center; justify-content: center; background: var(--panel-2); border-bottom: 1px solid var(--line); color: var(--amber); }
+.fiche .vignette .ico { width: 190px; height: 130px; }
+.fiche .vignette b { position: absolute; left: 20px; top: 16px; font: 500 26px/1 var(--mono); }
+.fiche .info { padding: 20px 24px 24px; }
+.fiche .info strong { display: block; font: 600 27px/1.3 var(--body); }
+.fiche .info small { display: block; margin-top: 8px; font-size: 20px; line-height: 1.4; color: var(--muted); }

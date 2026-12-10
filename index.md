@@ -53,7 +53,7 @@ Ce cours permettra à l'étudiant, à partir de l'approche DevOps, de réaliser,
 
 ![](dessins/conteneur.svg) *Conteneurs, images, Dockerfile, Compose*
 
-- ![](dessins/conteneur-vm.svg) 01 · [Conteneurs et machines virtuelles](Documentation/Docker/Intro-a-docker-et-kubernetes.md)
+- ![](dessins/conteneur-vm.svg) 01 · [Conteneurs et machines virtuelles](Documentation/Docker/Intro-a-docker-et-kubernetes.md) · [Présentation](Presentations/01-Conteneurs-et-machines-virtuelles.html)
   - VM et conteneurs · Docker et Kubernetes · Podman, Buildah, Kaniko
 - ![](dessins/telechargement.svg) 02 · [Installation de Docker](Installation/Docker/Installation-de-Docker.md)
   - Docker Desktop · Ubuntu · Vagrant · Windows et macOS

@@ -273,8 +273,9 @@ questions:
 ## Présentations animées
 
 Un module peut avoir une présentation animée de deux à trois minutes, qui en donne les grandes
-lignes (exemple : `Presentations/08-Dockerfile-Introduction.html`). C'est une page du site, jouée
-par un lecteur : lecture et pause, une scène à la fois, sous-titres, plein écran.
+lignes (exemples : `Presentations/01-Conteneurs-et-machines-virtuelles.html` et
+`Presentations/08-Dockerfile-Introduction.html`). C'est une page du site, jouée par un lecteur :
+lecture et pause, une scène à la fois, sous-titres, plein écran.
 
 | Fichier | Rôle |
 |---|---|
@@ -310,7 +311,8 @@ dessin: couches
 
 `numero` (entre guillemets) est aussi le nom du dossier de la narration. `document` donne les
 boutons « Lire le document » et « Faire le quiz » (si le document a un quiz). `dessin` est le
-dessin de l'affiche de départ, le même que celui de la carte.
+dessin de l'affiche de départ, le même que celui de la carte. Un titre (`module`) de plus de
+28 caractères est écrit plus petit sur l'affiche, pour ne pas passer sur le dessin.
 
 ### Une scène
 
@@ -336,6 +338,22 @@ dessin de l'affiche de départ, le même que celui de la carte.
 - `k-cyan`, `k-amber`, `k-violet`, `k-green`, `k-red` : la couleur d'accent d'un bloc.
 - Les styles propres à un module sont dans la balise `<style>` du haut de sa page.
 - Ne pas écrire de doubles accolades dans la page (voir plus haut) : Jekyll les retire.
+
+### L'ouverture et le bilan
+
+La première et la dernière scène ont la même forme dans tous les modules; leurs styles sont dans
+`assets/css/presentation.css`.
+
+- **Ouverture** : `<section class="scene s-ouverture">`, avec le titre dans `<div class="o-texte">`
+  (le `s-kicker`, un `<h1>` dont le `<small>` est la deuxième ligne, une phrase) et, à droite, le
+  dessin du module : un `<svg>` propre à la page (la classe `flotte` le fait flotter). Pour un
+  titre long, réduire le `<h1>` dans le `<style>` de la page (voir le 01).
+- **Bilan** : `<div class="s-bilan">`, avec les points à retenir (`<ul class="retenir">`, quatre au
+  plus) et la fiche du document (`<div class="fiche">` : numéro, dessin, titre, une ligne).
+
+Entre les deux, chaque scène a sa propre mise en page, dans le `<style>` de sa page. Garder une
+couleur par notion d'un bout à l'autre du module (dans le 01 : la machine virtuelle en ambre, le
+conteneur en cyan, Kubernetes en violet).
 
 Pour vérifier une image précise sans tout rejouer :
 <https://ve2cuy.github.io/4204d4/Presentations/08-Dockerfile-Introduction.html?scene=5&t=12>

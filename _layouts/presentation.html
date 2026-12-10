@@ -63,7 +63,8 @@
             <span class="p-affiche-dessin" style="--icon: url('{{ '/dessins/' | append: page.dessin | append: '.svg' | relative_url }}')" aria-hidden="true"></span>
             {%- endif %}
             <span class="s-kicker">{{ site.cours_code }} · {{ site.cours_nom }} · présentation du module <b>{{ page.numero }}</b></span>
-            <strong class="p-affiche-titre titre-auto">{{ page.module }}</strong>
+            {%- assign module_long = page.module | size %}
+            <strong class="p-affiche-titre titre-auto{% if module_long > 28 %} long{% endif %}">{{ page.module }}</strong>
             <span class="p-affiche-desc">{{ page.description }}</span>
             <button type="button" class="p-lancer" id="p-lancer">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>

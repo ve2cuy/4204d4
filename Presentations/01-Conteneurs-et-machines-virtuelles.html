@@ -1,0 +1,417 @@
+---
+layout: presentation
+title: "Présentation · 01 · Conteneurs et machines virtuelles"
+numero: "01"
+module: "Conteneurs et machines virtuelles"
+description: "Les grandes lignes du module 01 : la machine virtuelle et le conteneur, face à face, puis le duo Docker et Kubernetes."
+document: Documentation/Docker/Intro-a-docker-et-kubernetes.md
+dessin: conteneur-vm
+---
+<!--
+  Présentation animée du document 01 (Documentation/Docker/Intro-a-docker-et-kubernetes.md).
+  Une <section class="scene"> par scène : data-titre, data-duree (secondes, sans narration audio) et le
+  texte de la narration dans <p class="narration">. Les éléments animés portent data-a et leur départ --t.
+  Couleurs : la machine virtuelle en ambre, le conteneur en cyan, Kubernetes en violet.
+  Voir GUIDE.md, « Présentations animées ».
+-->
+<style>
+  .k-neutre { --c: var(--muted); }
+  .halo { position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 16%, transparent); pointer-events: none; }
+
+  /* Scène 1 : ouverture (le dessin) */
+  .o-texte h1 { font-size: 126px; }
+  .o-texte h1 small { font-size: 58px; }
+  .o-dessin { flex: none; width: 620px; height: 520px; overflow: visible; }
+  .o-dessin .boite { fill: color-mix(in srgb, var(--c) 14%, var(--panel)); stroke: var(--c); stroke-width: 3; stroke-linejoin: round; }
+  .o-dessin .trait { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; opacity: .8; }
+  .o-dessin text { font: 500 25px var(--mono); fill: var(--c); text-anchor: middle; }
+  .o-dessin .ombre { fill: color-mix(in srgb, var(--c) 14%, transparent); }
+
+  /* Scènes 2 et 3 : les étages d'un serveur, de bas en haut */
+  .archi { display: grid; grid-template-columns: 800px 1fr; gap: 50px; align-items: end; }
+  .pile-archi { display: flex; flex-direction: column; gap: 12px; }
+  .etage { display: flex; align-items: center; justify-content: center; gap: 16px; height: 62px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 50%, var(--line)); background: color-mix(in srgb, var(--c) 11%, var(--panel)); font: 500 24px var(--mono); color: var(--c); }
+  .etage small { font: 400 20px var(--body); color: var(--muted); }
+  .rangee { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .rangee.cinq { grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .unite { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 16px; border: 1px dashed color-mix(in srgb, var(--c) 60%, var(--line-2)); background: var(--panel); }
+  .unite > b { font: 500 18px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-align: center; color: var(--c); }
+  .case { display: flex; align-items: center; justify-content: center; height: 42px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); font-size: 20px; white-space: nowrap; }
+  .case.os { height: 84px; border-color: color-mix(in srgb, var(--c) 55%, var(--line)); background: color-mix(in srgb, var(--c) 16%, var(--panel)); font: 500 22px var(--mono); color: var(--c); }
+  .rangee.cinq .case { font-size: 18px; }
+  .faits { align-self: center; display: flex; flex-direction: column; gap: 16px; }
+  .fait { display: flex; align-items: center; gap: 20px; padding: 15px 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .fait strong { display: block; font: 600 26px/1.25 var(--display); }
+  .fait small { display: block; margin-top: 4px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+
+  /* Scène 4 : face à face */
+  .face { display: grid; grid-template-columns: 300px 1fr 1fr; gap: 10px 14px; }
+  .face .col { display: flex; align-items: center; gap: 16px; height: 68px; padding: 0 24px; border-radius: 16px 16px 6px 6px; border: 1px solid color-mix(in srgb, var(--c) 50%, var(--line)); background: color-mix(in srgb, var(--c) 12%, var(--panel)); font: 700 29px var(--display); color: var(--c); }
+  .face .col .ico { width: 62px; height: 44px; }
+  .face .crit { display: flex; align-items: center; font: 500 19px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .face .val { display: flex; align-items: center; gap: 18px; height: 70px; padding: 0 24px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 25px; white-space: nowrap; }
+  .face .val b { font-weight: 600; color: var(--c); }
+  .face .val small { font-size: 21px; color: var(--muted); }
+  .jauge { flex: none; width: 210px; height: 14px; border-radius: 7px; background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .jauge i { display: block; height: 100%; border-radius: 7px; background: var(--c); }
+
+  /* Scène 5 : une boîte standardisée */
+  .s5 { display: flex; flex-direction: column; gap: 26px; }
+  .expedition { display: grid; grid-template-columns: 460px 130px 1fr; align-items: center; gap: 18px; }
+  .boite-corps { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; color: var(--c); }
+  .boite-corps .ico { flex: none; width: 110px; height: 76px; }
+  .contenu { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .contenu .puce { height: 46px; font-size: 21px; }
+  .partout { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 52px 20px 18px; border-radius: 22px; border: 2px dashed var(--line-2); }
+  .partout > .etq { position: absolute; left: 24px; top: 20px; }
+  .partout .chaine { gap: 16px; }
+  .partout .noeud { width: 226px; padding: 16px 10px 14px; }
+  .partout .noeud .ico { width: 96px; height: 62px; }
+  .citation { position: relative; align-self: center; margin: 0; padding: 0 12px; font-size: 25px; font-style: italic; color: var(--muted); }
+  .citation i { position: absolute; left: 6px; right: 6px; top: 50%; height: 3px; margin-top: 1px; border-radius: 2px; background: var(--red); }
+  .docker { display: flex; align-items: center; gap: 26px; padding: 22px 32px; }
+  .docker > strong { font: 700 36px/1 var(--display); color: var(--c); }
+  .docker > span { font-size: 24px; color: var(--muted); }
+  .verbes { margin-left: auto; display: flex; gap: 26px; }
+  .verbe { display: flex; align-items: center; gap: 12px; font-size: 24px; }
+  .verbe .puce { height: 44px; font-size: 21px; }
+
+  /* Scène 6 : Kubernetes */
+  .s6 { display: grid; grid-template-columns: 500px 1fr; gap: 40px; align-items: start; }
+  .s6 .editeur { font-size: 24px; }
+  .declare { margin: 22px 0 0; display: flex; align-items: center; gap: 14px; font-size: 22px; line-height: 1.3; color: var(--muted); }
+  .amas { padding: 22px 26px 24px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 34px 60px -44px var(--c); }
+  .amas-tete { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; font: 700 30px/1 var(--display); color: var(--c); }
+  .amas-tete .ico { width: 54px; height: 54px; }
+  .amas-tete small { margin-left: auto; font: 400 19px var(--mono); color: var(--muted); }
+  .pods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .pod-case { position: relative; height: 92px; }
+  .pod-case > [data-x] { position: absolute; inset: 0; }
+  .pod { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 50%, var(--line)); background: color-mix(in srgb, var(--c) 11%, var(--panel-2)); color: var(--c); font: 500 18px/1.2 var(--mono); }
+  .pod .ico { width: 60px; height: 36px; }
+  .pod.panne { background: color-mix(in srgb, var(--c) 22%, var(--panel-2)); border-width: 2px; }
+  .pods .plus { grid-column: span 3; align-self: center; padding-left: 6px; font: 400 20px var(--mono); color: var(--amber); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .action { position: relative; display: flex; align-items: center; gap: 14px; height: 58px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); font-size: 22px; }
+  .action .rond { width: 34px; height: 34px; }
+  .action .rond svg { width: 18px; height: 18px; }
+
+  /* Scène 7 : le vocabulaire */
+  .s7 { display: flex; flex-direction: column; gap: 26px; }
+  .schema { position: relative; display: grid; grid-template-columns: 250px 1fr; gap: 16px; padding: 52px 20px 20px; border-radius: 24px; border: 2px dashed var(--line-2); }
+  .schema > .etq { position: absolute; left: 24px; top: 20px; color: var(--muted); }
+  .plan { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--c); font: 500 20px/1.25 var(--mono); text-align: center; }
+  .plan .ico { width: 72px; height: 72px; }
+  .machines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .machine { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+  .machine > b { font: 500 18px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .machine > div { display: flex; gap: 10px; }
+  .cosse { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 80px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--panel-2); }
+  .cosse i:not(.halo) { width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--cyan); background: color-mix(in srgb, var(--cyan) 22%, var(--panel)); }
+  .termes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .terme { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 20px 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .terme .puce { height: 44px; font-size: 22px; }
+  .terme strong { display: block; font: 600 23px/1.25 var(--display); white-space: nowrap; }
+  .terme small { display: block; margin-top: 4px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+
+  /* Scène 8 : le duo et l'écosystème */
+  .s8 { display: flex; flex-direction: column; gap: 28px; }
+  .s8 .noeud { width: 320px; }
+  .eco { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .eco .panneau { display: flex; flex-direction: column; gap: 16px; padding: 22px 26px 24px; }
+  .eco .panneau > div { display: flex; flex-wrap: wrap; gap: 12px; }
+  .eco .puce { height: 46px; font-size: 23px; }
+  .commun { margin: 0; display: flex; align-items: center; gap: 16px; font-size: 24px; color: var(--muted); }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-conteneur" viewBox="46 22 108 60"><rect x="52" y="30" width="96" height="44" rx="3"/><path d="M64 36v32M76 36v32M88 36v32M100 36v32M112 36v32M124 36v32M136 36v32"/></symbol>
+    <symbol id="i-vm" viewBox="38 14 60 74"><rect x="44" y="20" width="48" height="62" rx="5"/><path d="M52 34h32M52 46h32M52 58h32M52 70h32"/></symbol>
+    <symbol id="i-conteneur-vm" viewBox="38 14 124 74"><rect x="44" y="20" width="48" height="62" rx="5"/><path d="M52 34h32M52 46h32M52 58h32M52 70h32"/><rect x="110" y="44" width="46" height="26" rx="2"/><path d="M120 48v18M130 48v18M140 48v18"/></symbol>
+    <symbol id="i-roue" viewBox="64 14 72 72"><circle cx="100" cy="50" r="30"/><circle cx="100" cy="50" r="8"/><path d="M100 20v22M100 58v22M74 35l19 11M107 54l19 11M74 65l19-11M107 46l19-11"/></symbol>
+    <symbol id="i-engrenage" viewBox="62 12 76 76"><circle cx="100" cy="50" r="12"/><path d="M100 18v10M100 72v10M68 50h10M122 50h10M77 27l7 7M116 66l7 7M77 73l7-7M116 34l7-7"/><circle cx="100" cy="50" r="24"/></symbol>
+    <symbol id="i-portable" viewBox="2 2 96 66"><rect x="20" y="10" width="60" height="38" rx="4"/><path d="M8 60h84l-7-12H15z"/></symbol>
+    <symbol id="i-serveur" viewBox="60 10 80 82"><rect x="68" y="16" width="64" height="70" rx="5"/><path d="M78 30h28M78 42h28M78 54h28"/><circle cx="120" cy="30" r="2.5"/><circle cx="120" cy="42" r="2.5"/><path d="M78 72h44"/></symbol>
+    <symbol id="i-nuage" viewBox="44 4 112 78"><path d="M70 74h62a18 18 0 0 0 2-36 26 26 0 0 0-50-6 20 20 0 0 0-14 42z"/></symbol>
+    <symbol id="i-boucle" viewBox="0 6 100 58"><path d="M50 35c-8-12-16-18-26-18a18 18 0 0 0 0 36c10 0 18-6 26-18s16-18 26-18a18 18 0 0 1 0 36c-10 0-18-6-26-18z"/></symbol>
+  </defs>
+</svg>
+
+<!-- 1. Ouverture -->
+<section class="scene s-ouverture" data-titre="Ouverture" data-duree="10">
+  <p class="narration">Module 1. Conteneurs et machines virtuelles : deux façons d'isoler une application, puis le duo Docker et Kubernetes.</p>
+  <div class="o-texte">
+    <span class="s-kicker" data-a="fondu" style="--t:.3s">420-4D4 · Serveurs Internet · module <b>01</b></span>
+    <h1><span data-a="monte" style="--t:.5s"><b class="c-cyan" style="font-weight:inherit">C</b>onteneurs</span><small data-a="monte" style="--t:1s">et <b class="c-amber" style="font-weight:inherit">m</b>achines <b class="c-violet" style="font-weight:inherit">v</b>irtuelles</small></h1>
+    <p data-a="monte" style="--t:1.7s">Deux façons d'isoler une application, puis le duo Docker et Kubernetes.</p>
+  </div>
+  <svg class="o-dessin flotte" viewBox="0 0 620 520" aria-hidden="true">
+    <g class="k-amber" data-a="monte" style="--t:2.4s">
+      <ellipse class="ombre" cx="150" cy="446" rx="130" ry="14"/>
+      <rect class="boite" x="40" y="84" width="220" height="340" rx="16"/>
+      <path class="trait" d="M76 144h148M76 200h148M76 256h148M76 312h148"/>
+      <circle class="trait" cx="88" cy="372" r="6"/><path class="trait" d="M112 372h112"/>
+      <text x="150" y="496">machine virtuelle</text>
+    </g>
+    <g class="k-cyan">
+      <ellipse class="ombre" cx="460" cy="446" rx="140" ry="14" data-a="fondu" style="--t:3.4s"/>
+      <g data-a="empile" style="--t:3.4s"><rect class="boite" x="340" y="330" width="240" height="94" rx="8"/><path class="trait" d="M372 348v58M406 348v58M440 348v58M474 348v58M508 348v58M542 348v58"/></g>
+      <g data-a="empile" style="--t:3.9s"><rect class="boite" x="340" y="224" width="240" height="94" rx="8"/><path class="trait" d="M372 242v58M406 242v58M440 242v58M474 242v58M508 242v58M542 242v58"/></g>
+      <g data-a="empile" style="--t:4.4s"><rect class="boite" x="340" y="118" width="240" height="94" rx="8"/><path class="trait" d="M372 136v58M406 136v58M440 136v58M474 136v58M508 136v58M542 136v58"/></g>
+      <text x="460" y="496" data-a="fondu" style="--t:4.6s">conteneurs</text>
+    </g>
+  </svg>
+</section>
+
+<!-- 2. La machine virtuelle -->
+<section class="scene" data-titre="La machine virtuelle" data-duree="19">
+  <p class="narration">Une machine virtuelle imite un ordinateur complet. Un hyperviseur simule le matériel, et chaque machine embarque son propre système d'exploitation. L'isolation est très forte, mais l'ensemble est lourd : plusieurs gigaoctets, et des minutes pour démarrer.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">premier modèle</span>
+    <h2 class="k-amber" data-a="monte" style="--t:.3s">La <em>machine virtuelle</em></h2>
+  </header>
+  <div class="archi">
+    <div class="pile-archi">
+      <div class="rangee">
+        <div class="unite k-amber" data-a="empile" style="--t:5.2s"><b>VM 1</b><span class="case">Application A</span><span class="case">Bibliothèques</span><span class="case os" data-a="zoom" style="--t:6.6s">OS invité</span></div>
+        <div class="unite k-amber" data-a="empile" style="--t:5.5s"><b>VM 2</b><span class="case">Application B</span><span class="case">Bibliothèques</span><span class="case os" data-a="zoom" style="--t:6.9s">OS invité</span></div>
+        <div class="unite k-amber" data-a="empile" style="--t:5.8s"><b>VM 3</b><span class="case">Application C</span><span class="case">Bibliothèques</span><span class="case os" data-a="zoom" style="--t:7.2s">OS invité</span></div>
+      </div>
+      <div class="etage k-amber" data-a="monte" style="--t:3.4s">Hyperviseur<small>simule le matériel pour chaque VM</small></div>
+      <div class="etage k-neutre" data-a="monte" style="--t:1s">Matériel<small>le serveur physique</small></div>
+    </div>
+    <div class="faits">
+      <div class="fait k-amber" data-a="droite" style="--t:3.8s"><span class="rond"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Le matériel est virtualisé</strong><small>hyperviseur : VMware, Hyper-V, KVM</small></div></div>
+      <div class="fait k-amber" data-a="droite" style="--t:7s"><span class="rond"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Un OS complet par machine</strong><small>l'OS invité : Windows, Linux…</small></div></div>
+      <div class="fait k-green" data-a="droite" style="--t:9.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Isolation très forte</strong><small>les machines ne se voient pas</small></div></div>
+      <div class="fait k-red" data-a="droite" style="--t:12.2s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span><div><strong>Lourde et lente à démarrer</strong><small>plusieurs Go · des minutes</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Le conteneur -->
+<section class="scene" data-titre="Le conteneur" data-duree="18">
+  <p class="narration">Un conteneur, lui, ne contient que l'application et ses dépendances. Il partage le noyau du système hôte, qui l'isole des autres processus. Résultat : quelques mégaoctets, et un démarrage en quelques secondes.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">second modèle</span>
+    <h2 data-a="monte" style="--t:.3s">Le <em>conteneur</em></h2>
+  </header>
+  <div class="archi">
+    <div class="pile-archi">
+      <div class="rangee cinq">
+        <div class="unite k-cyan" data-a="empile" style="--t:2s"><span class="case">App A</span><span class="case">dépendances</span></div>
+        <div class="unite k-cyan" data-a="empile" style="--t:2.25s"><span class="case">App B</span><span class="case">dépendances</span></div>
+        <div class="unite k-cyan" data-a="empile" style="--t:2.5s"><span class="case">App C</span><span class="case">dépendances</span></div>
+        <div class="unite k-cyan" data-a="empile" style="--t:2.75s"><span class="case">App D</span><span class="case">dépendances</span></div>
+        <div class="unite k-cyan" data-a="empile" style="--t:3s"><span class="case">App E</span><span class="case">dépendances</span></div>
+      </div>
+      <div class="etage k-cyan" data-a="monte" style="--t:1.4s">Moteur de conteneurs<small>Docker, Podman…</small></div>
+      <div class="etage k-green" data-a="monte" style="--t:1.1s">OS hôte<small>un seul noyau, partagé</small></div>
+      <div class="etage k-neutre" data-a="monte" style="--t:.8s">Matériel<small>le serveur physique</small></div>
+    </div>
+    <div class="faits">
+      <div class="fait k-cyan" data-a="droite" style="--t:2.4s"><span class="rond"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>L'application et ses dépendances</strong><small>pas de système d'exploitation complet</small></div></div>
+      <div class="fait k-green" data-a="droite" style="--t:5.4s"><span class="rond"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Le noyau de l'hôte est partagé</strong><small>un seul système pour tous les conteneurs</small></div></div>
+      <div class="fait k-cyan" data-a="droite" style="--t:7.6s"><span class="rond"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Isolation des processus</strong><small>par le noyau : namespaces et cgroups</small></div></div>
+      <div class="fait k-green" data-a="droite" style="--t:10.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Léger et rapide à démarrer</strong><small>quelques Mo · quelques secondes</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Face à face -->
+<section class="scene" data-titre="Face à face" data-duree="24">
+  <p class="narration">Face à face. La machine virtuelle virtualise le matériel; le conteneur, le système d'exploitation. L'une pèse des gigaoctets et démarre en minutes; l'autre pèse quelques mégaoctets et démarre en secondes. La machine virtuelle garde l'avantage de l'isolation, et peut exécuter un autre système : Windows sur un hôte Linux, par exemple.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le comparatif</span>
+    <h2 data-a="monte" style="--t:.3s">Face à face</h2>
+  </header>
+  <div class="face">
+    <span></span>
+    <div class="col k-amber" data-a="descend" style="--t:.8s"><svg class="ico"><use href="#i-vm"/></svg>Machine virtuelle</div>
+    <div class="col k-cyan" data-a="descend" style="--t:1.1s"><svg class="ico"><use href="#i-conteneur"/></svg>Conteneur</div>
+
+    <span class="crit" data-a="fondu" style="--t:2s">Ce qui est virtualisé</span>
+    <div class="val k-amber" data-a="monte" style="--t:2.4s"><b>le matériel</b><small>par un hyperviseur</small></div>
+    <div class="val k-cyan" data-a="monte" style="--t:5s"><b>le système d'exploitation</b><small>par le noyau</small></div>
+
+    <span class="crit" data-a="fondu" style="--t:8s">Taille</span>
+    <div class="val k-amber" data-a="monte" style="--t:8.4s"><span class="jauge"><i data-a="barre" style="--t:8.7s; --d:1.2s; width:100%"></i></span><b>plusieurs Go</b></div>
+    <div class="val k-cyan" data-a="monte" style="--t:12.2s"><span class="jauge"><i data-a="barre" style="--t:12.5s; --d:.4s; width:9%"></i></span><b>quelques Mo</b></div>
+
+    <span class="crit" data-a="fondu" style="--t:9.6s">Démarrage</span>
+    <div class="val k-amber" data-a="monte" style="--t:10s"><span class="jauge"><i data-a="barre" style="--t:10.3s; --d:1.2s; width:100%"></i></span><b>des minutes</b></div>
+    <div class="val k-cyan" data-a="monte" style="--t:13.6s"><span class="jauge"><i data-a="barre" style="--t:13.9s; --d:.4s; width:6%"></i></span><b>des secondes</b></div>
+
+    <span class="crit" data-a="fondu" style="--t:15.6s">Isolation</span>
+    <div class="val k-amber" data-a="monte" style="--t:16s"><b><mark class="k-green" data-a="surligne" style="--t:17s">très forte</mark></b><small>au niveau du matériel</small></div>
+    <div class="val k-cyan" data-a="monte" style="--t:16.4s"><b>forte</b><small>le noyau est partagé</small></div>
+
+    <span class="crit" data-a="fondu" style="--t:18.8s">Cas typique</span>
+    <div class="val k-amber" data-a="monte" style="--t:19.2s"><b>un autre système</b><small>Windows sur un hôte Linux</small></div>
+    <div class="val k-cyan" data-a="monte" style="--t:20.6s"><b>microservices</b><small>déploiements rapides, DevOps</small></div>
+  </div>
+</section>
+
+<!-- 5. Une boîte standardisée -->
+<section class="scene" data-titre="Une boîte standardisée" data-duree="20">
+  <p class="narration">Le conteneur, c'est la boîte d'expédition du logiciel : peu importe le contenu, elle se manipule partout de la même façon. Fini le « ça fonctionne sur ma machine ». Docker est l'outil le plus populaire pour créer, distribuer et exécuter ces boîtes.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">l'emballage</span>
+    <h2 data-a="monte" style="--t:.3s">Une boîte <em>standardisée</em></h2>
+  </header>
+  <div class="s5">
+    <div class="expedition">
+      <div class="panneau k-cyan" data-a="monte" style="--t:.8s">
+        <span class="etq">Dans la boîte</span>
+        <div class="boite-corps">
+          <div class="contenu">
+            <span class="puce" data-a="gauche" style="--t:1.6s">le code</span>
+            <span class="puce" data-a="gauche" style="--t:2.1s">les bibliothèques</span>
+            <span class="puce" data-a="gauche" style="--t:2.6s">la configuration</span>
+          </div>
+          <svg class="ico" data-a="zoom" style="--t:3.2s"><use href="#i-conteneur"/></svg>
+        </div>
+      </div>
+      <div class="lien k-cyan">
+        <svg viewBox="0 0 130 28"><path pathLength="1" data-a="trace" style="--t:5.2s; --d:.7s" d="M4 14h118"/><path data-a="fondu" style="--t:5.8s" d="M110 4l13 10-13 10"/></svg>
+      </div>
+      <div class="partout">
+        <span class="etq" data-a="fondu" style="--t:5.4s">La même boîte, partout</span>
+        <div class="chaine">
+          <div class="noeud k-violet" data-a="zoom" style="--t:6s"><svg class="ico"><use href="#i-portable"/></svg><strong>Le poste</strong><small>développement</small></div>
+          <div class="noeud k-amber" data-a="zoom" style="--t:6.5s"><svg class="ico"><use href="#i-serveur"/></svg><strong>Le serveur</strong><small>essais</small></div>
+          <div class="noeud k-green" data-a="zoom" style="--t:7s"><svg class="ico"><use href="#i-nuage"/></svg><strong>Le nuage</strong><small>production</small></div>
+        </div>
+        <p class="citation" data-a="fondu" style="--t:9s">« Ça fonctionne sur ma machine! »<i data-a="barre" style="--t:10.4s; --d:.5s"></i></p>
+      </div>
+    </div>
+    <div class="docker panneau k-cyan" data-a="monte" style="--t:12s">
+      <strong>Docker</strong><span>l'outil le plus populaire</span>
+      <div class="verbes">
+        <span class="verbe" data-a="zoom" style="--t:14.6s"><code class="puce">docker build</code>créer</span>
+        <span class="verbe" data-a="zoom" style="--t:15.4s"><code class="puce">docker push</code>distribuer</span>
+        <span class="verbe" data-a="zoom" style="--t:16.2s"><code class="puce">docker run</code>exécuter</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Kubernetes, le chef d'orchestre -->
+<section class="scene" data-titre="Kubernetes, le chef d'orchestre" data-duree="23">
+  <p class="narration">Mais quand une application compte des centaines de conteneurs, il faut un chef d'orchestre : Kubernetes. On lui décrit l'état désiré, par exemple cinq copies de l'application, et il s'en charge : il déploie, ajuste le nombre de copies selon la charge, remplace un conteneur défaillant et répartit le trafic.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">à grande échelle</span>
+    <h2 class="k-violet" data-a="monte" style="--t:.3s"><em>Kubernetes</em>, le chef d'orchestre</h2>
+  </header>
+  <div class="s6">
+    <div>
+      <div class="editeur k-violet" data-a="monte" style="--t:6.8s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>l'état désiré</span></div>
+        <div class="code">
+          <div class="l"><span data-a="tape" style="--t:7.4s; --d:.5s"><b class="k">kind</b>: Deployment</span></div>
+          <div class="l"><span data-a="tape" style="--t:7.9s; --d:.5s"><b class="k">metadata</b>:</span></div>
+          <div class="l"><span data-a="tape" style="--t:8.3s; --d:.5s">  <b class="k">name</b>: mon-application</span></div>
+          <div class="l"><span data-a="tape" style="--t:8.8s; --d:.5s"><b class="k">spec</b>:</span></div>
+          <div class="l k-amber" data-a="surligne" style="--t:10s"><span data-a="tape" style="--t:9.3s; --d:.5s">  <b class="k">replicas</b>: <span class="s">5</span></span></div>
+          <div class="l"><span class="r" data-a="tape" style="--t:9.8s; --d:.3s">  …</span></div>
+        </div>
+      </div>
+      <p class="declare" data-a="monte" style="--t:11.4s"><span class="puce k-violet">déclaratif</span>le résultat, pas les étapes</p>
+    </div>
+    <div class="amas k-violet" data-a="monte" style="--t:5.4s">
+      <div class="amas-tete"><svg class="ico"><use href="#i-roue"/></svg>Kubernetes<small data-a="fondu" style="--t:12s">mon-application</small></div>
+      <div class="pods">
+        <div class="pod-case"><div class="pod k-cyan" data-a="zoom" style="--t:12.4s"><svg class="ico"><use href="#i-conteneur"/></svg>copie 1</div></div>
+        <div class="pod-case"><div class="pod k-cyan" data-a="zoom" style="--t:12.6s"><svg class="ico"><use href="#i-conteneur"/></svg>copie 2</div></div>
+        <div class="pod-case">
+          <div data-x style="--x:17.5s"><div class="pod k-cyan" data-a="zoom" style="--t:12.8s"><svg class="ico"><use href="#i-conteneur"/></svg>copie 3</div><div class="pod panne k-red" data-a="allume" style="--t:16.6s; --d:.3s"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>en panne</div></div>
+          <div class="pod k-green" data-a="zoom" style="--t:18s"><svg class="ico"><use href="#i-conteneur"/></svg>copie 3</div>
+        </div>
+        <div class="pod-case"><div class="pod k-cyan" data-a="zoom" style="--t:13s"><svg class="ico"><use href="#i-conteneur"/></svg>copie 4</div></div>
+        <div class="pod-case"><div class="pod k-cyan" data-a="zoom" style="--t:13.2s"><svg class="ico"><use href="#i-conteneur"/></svg>copie 5</div></div>
+        <div class="pod-case"><div class="pod k-amber" data-a="zoom" style="--t:14.6s"><svg class="ico"><use href="#i-conteneur"/></svg>copie 6</div></div>
+        <div class="pod-case"><div class="pod k-amber" data-a="zoom" style="--t:14.9s"><svg class="ico"><use href="#i-conteneur"/></svg>copie 7</div></div>
+        <span class="plus" data-a="fondu" style="--t:15.1s">+ 2 : la charge augmente</span>
+      </div>
+      <div class="actions">
+        <div class="action k-cyan"><i class="halo" data-a="allume" style="--t:13.2s"></i><span class="rond" data-a="zoom" style="--t:13.2s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>Déployer</div>
+        <div class="action k-amber"><i class="halo" data-a="allume" style="--t:14.6s"></i><span class="rond" data-a="zoom" style="--t:14.6s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>Ajuster à la charge</div>
+        <div class="action k-green"><i class="halo" data-a="allume" style="--t:18s"></i><span class="rond" data-a="zoom" style="--t:18s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>Réparer seul</div>
+        <div class="action k-violet"><i class="halo" data-a="allume" style="--t:19.4s"></i><span class="rond" data-a="zoom" style="--t:19.4s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>Répartir le trafic</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Quatre mots à connaître -->
+<section class="scene" data-titre="Quatre mots à connaître" data-duree="20">
+  <p class="narration">Quatre mots à connaître. Le cluster, ou amas : l'ensemble des machines. Le nœud : une machine qui exécute les conteneurs. Le pod : la plus petite unité, un ou plusieurs conteneurs. Et le plan de contrôle : le cerveau de l'amas.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le vocabulaire de Kubernetes</span>
+    <h2 data-a="monte" style="--t:.3s">Quatre mots à connaître</h2>
+  </header>
+  <div class="s7">
+    <div class="schema k-amber" data-a="monte" style="--t:.8s">
+      <i class="halo" data-a="allume" style="--t:2.6s"></i>
+      <span class="etq">cluster</span>
+      <div class="plan k-violet"><i class="halo" data-a="allume" style="--t:15s"></i><svg class="ico"><use href="#i-engrenage"/></svg>plan de contrôle</div>
+      <div class="machines">
+        <div class="machine k-cyan"><i class="halo" data-a="allume" style="--t:6.4s"></i><b>nœud 1</b><div><span class="cosse k-green"><i class="halo" data-a="allume" style="--t:10.4s"></i><i></i></span><span class="cosse k-green"><i class="halo" data-a="allume" style="--t:10.4s"></i><i></i><i></i></span><span class="cosse k-green"><i class="halo" data-a="allume" style="--t:10.4s"></i><i></i></span></div></div>
+        <div class="machine k-cyan"><i class="halo" data-a="allume" style="--t:6.6s"></i><b>nœud 2</b><div><span class="cosse k-green"><i class="halo" data-a="allume" style="--t:10.6s"></i><i></i><i></i></span><span class="cosse k-green"><i class="halo" data-a="allume" style="--t:10.6s"></i><i></i></span></div></div>
+        <div class="machine k-cyan"><i class="halo" data-a="allume" style="--t:6.8s"></i><b>nœud 3</b><div><span class="cosse k-green"><i class="halo" data-a="allume" style="--t:10.8s"></i><i></i></span><span class="cosse k-green"><i class="halo" data-a="allume" style="--t:10.8s"></i><i></i></span><span class="cosse k-green"><i class="halo" data-a="allume" style="--t:10.8s"></i><i></i><i></i></span></div></div>
+      </div>
+    </div>
+    <div class="termes">
+      <div class="terme k-amber" data-a="monte" style="--t:2.6s"><span class="puce">cluster</span><div><strong>L'ensemble des machines</strong><small>en français : l'amas</small></div></div>
+      <div class="terme k-cyan" data-a="monte" style="--t:6.4s"><span class="puce">nœud</span><div><strong>Une machine de l'amas</strong><small>elle exécute les conteneurs</small></div></div>
+      <div class="terme k-green" data-a="monte" style="--t:10.4s"><span class="puce">pod</span><div><strong>La plus petite unité</strong><small>un ou plusieurs conteneurs</small></div></div>
+      <div class="terme k-violet" data-a="monte" style="--t:15s"><span class="puce">plan de contrôle</span><div><strong>Le cerveau de l'amas</strong><small>il décide et il surveille</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Le duo et l'écosystème -->
+<section class="scene" data-titre="Le duo et l'écosystème" data-duree="19">
+  <p class="narration">Docker emballe, Kubernetes orchestre : ensemble, ils permettent de déployer vite et souvent, dans l'esprit DevOps. Et Docker n'est pas seul : Podman, Buildah et Kaniko font aussi partie de l'écosystème, et Kubernetes s'appuie sur containerd ou CRI-O.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le duo</span>
+    <h2 data-a="monte" style="--t:.3s"><em>Docker</em> emballe, <em class="k-violet">Kubernetes</em> orchestre</h2>
+  </header>
+  <div class="s8">
+    <div class="chaine">
+      <div class="noeud k-cyan" data-a="zoom" style="--t:.7s"><svg class="ico"><use href="#i-conteneur"/></svg><strong>Docker</strong><small>un paquet portable</small></div>
+      <div class="lien k-cyan"><svg viewBox="0 0 160 28"><path pathLength="1" data-a="trace" style="--t:1.4s; --d:.6s" d="M4 14h148"/><path data-a="fondu" style="--t:1.9s" d="M140 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-violet" data-a="zoom" style="--t:2s"><svg class="ico"><use href="#i-roue"/></svg><strong>Kubernetes</strong><small>des milliers de paquets</small></div>
+      <div class="lien k-green"><svg viewBox="0 0 160 28"><path pathLength="1" data-a="trace" style="--t:3.6s; --d:.6s" d="M4 14h148"/><path data-a="fondu" style="--t:4.1s" d="M140 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-green" data-a="zoom" style="--t:4.2s"><svg class="ico"><use href="#i-boucle"/></svg><strong>DevOps</strong><small>déployer vite et souvent</small></div>
+    </div>
+    <div class="eco">
+      <div class="panneau k-cyan" data-a="monte" style="--t:8.2s"><span class="etq">Sur le poste</span><div><span class="puce" data-a="zoom" style="--t:8.6s">Docker</span><span class="puce" data-a="zoom" style="--t:10s">Podman</span></div></div>
+      <div class="panneau k-amber" data-a="monte" style="--t:8.4s"><span class="etq">Construire des images</span><div><span class="puce" data-a="zoom" style="--t:10.7s">Buildah</span><span class="puce" data-a="zoom" style="--t:11.4s">Kaniko</span></div></div>
+      <div class="panneau k-violet" data-a="monte" style="--t:8.6s"><span class="etq">Sous Kubernetes</span><div><span class="puce" data-a="zoom" style="--t:14.6s">containerd</span><span class="puce" data-a="zoom" style="--t:15.6s">CRI-O</span></div></div>
+    </div>
+    <p class="commun" data-a="monte" style="--t:12.4s"><span class="puce k-green">OCI</span>un format d'image commun : les images passent d'un outil à l'autre</p>
+  </div>
+</section>
+
+<!-- 9. À retenir -->
+<section class="scene" data-titre="À retenir" data-duree="20">
+  <p class="narration">À retenir. La machine virtuelle virtualise le matériel; le conteneur partage le noyau de son hôte. Le conteneur est léger, rapide et portable. Docker l'emballe, Kubernetes l'orchestre. La suite, et les détails, se trouvent dans le document 1.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">en résumé</span>
+    <h2 data-a="monte" style="--t:.3s">À retenir</h2>
+  </header>
+  <div class="s-bilan">
+    <ul class="retenir">
+      <li class="k-amber" data-a="gauche" style="--t:1.4s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:1.8s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>La machine virtuelle : le matériel virtualisé</strong><small>un système complet par machine, très isolé, mais lourd</small></div></li>
+      <li class="k-cyan" data-a="gauche" style="--t:4.4s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:4.8s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Le conteneur : le noyau de l'hôte partagé</strong><small>l'application et ses dépendances, rien de plus</small></div></li>
+      <li class="k-green" data-a="gauche" style="--t:7.6s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:8s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Léger, rapide et portable</strong><small>quelques Mo, quelques secondes, le même partout</small></div></li>
+      <li class="k-violet" data-a="gauche" style="--t:10.8s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:11.2s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Docker emballe, Kubernetes orchestre</strong><small>l'image et le conteneur, puis l'amas, les nœuds et les pods</small></div></li>
+    </ul>
+    <div class="fiche" data-a="zoom" style="--t:14.4s">
+      <div class="vignette"><b>01</b><svg class="ico"><use href="#i-conteneur-vm"/></svg></div>
+      <div class="info"><strong>Conteneurs et machines virtuelles</strong><small>Le document complet : le tableau comparatif, les composants de Kubernetes et les alternatives à Docker</small></div>
+    </div>
+  </div>
+</section>
