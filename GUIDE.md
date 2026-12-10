@@ -16,6 +16,7 @@ quel sur github.com; sur le site, un petit script (`assets/js/accueil.js`) en fa
 | `Documentation/`, `Installation/` | Le contenu des documents, en Markdown |
 | `dessins/*.svg` | Les dessins des cartes et des sections |
 | `Documentation/images/` | Les images des documents et de l'accueil |
+| `Presentations/` | Les présentations animées des modules, une page par module (voir « Présentations animées ») |
 | `_layouts/`, `assets/` | Le thème, la mise en page de l'accueil et le tableau de bord (normalement, on n'y touche pas) |
 | `assets/data/sessions.json` | Le calendrier de la session, pour le tableau de bord |
 | `README.md` | La page du dépôt sur github.com; **elle n'apparaît pas sur le site** |
@@ -268,6 +269,89 @@ questions:
   (meilleur résultat : vert à 80 % et plus, ambre sous 80 %, rouge à 50 % et moins; même couleur pour le résultat du quiz). Un document qui a un quiz pas encore fait affiche « quiz ». Le résultat disparaît si les données du navigateur sont effacées.
 - Les réponses sont dans la page : c'est un outil d'autoévaluation, pas un examen.
 - Mettre les guillemets autour des textes qui contiennent « : » ou « # ».
+
+## Présentations animées
+
+Un module peut avoir une présentation animée de deux à trois minutes, qui en donne les grandes
+lignes (exemple : `Presentations/08-Dockerfile-Introduction.html`). C'est une page du site, jouée
+par un lecteur : lecture et pause, une scène à la fois, sous-titres, plein écran.
+
+| Fichier | Rôle |
+|---|---|
+| `Presentations/NN-Nom.html` | Les scènes d'un module : textes, dessins, moments des animations |
+| `Presentations/audio/NN/` | La narration du module, un fichier par scène (`01.mp3`, `02.mp3`…) |
+| `_layouts/presentation.html` | La page du lecteur (en-tête du site, canevas, barre de commandes) |
+| `assets/js/presentation.js` | Le lecteur : horloge, scènes, sous-titres, narration, clavier |
+| `assets/css/presentation.css` | L'habillage du lecteur et les composants des scènes (éditeur, terminal, flèches…) |
+
+### Le bouton sur la carte du document
+
+Dans `index.md`, ajouter le lien à la fin de la ligne du document :
+
+```markdown
+- ![](dessins/couches.svg) 08 · [Dockerfile – Introduction](Documentation/Docker/Dockerfile-Introduction.md) · [Présentation](Presentations/08-Dockerfile-Introduction.html)
+```
+
+Un lien vers le dossier `Presentations/` devient le bouton « ▶ Présentation » de la carte.
+
+### L'en-tête de la page
+
+```yaml
+---
+layout: presentation
+title: "Présentation · 08 · Dockerfile – Introduction"
+numero: "08"
+module: "Dockerfile – Introduction"
+description: "Les grandes lignes du module 08 : …"
+document: Documentation/Docker/Dockerfile-Introduction.md
+dessin: couches
+---
+```
+
+`numero` (entre guillemets) est aussi le nom du dossier de la narration. `document` donne les
+boutons « Lire le document » et « Faire le quiz » (si le document a un quiz). `dessin` est le
+dessin de l'affiche de départ, le même que celui de la carte.
+
+### Une scène
+
+```html
+<section class="scene" data-titre="FROM, RUN, CMD" data-duree="17">
+  <p class="narration">Trois directives forment la base. FROM : l'image de départ…</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">les directives de base</span>
+    <h2 data-a="monte" style="--t:.3s">Trois directives pour commencer</h2>
+  </header>
+  …
+</section>
+```
+
+- Le canevas mesure 1600 × 900; il est mis à l'échelle de l'écran. Garder le contenu au-dessus
+  des 150 derniers pixels, où passent les sous-titres.
+- `data-duree` : la durée de la scène en secondes, tant qu'il n'y a pas de narration audio.
+  Compter environ 2,5 mots par seconde pour le texte de la narration.
+- `data-a` : l'entrée de l'élément (`fondu`, `monte`, `descend`, `gauche`, `droite`, `zoom`,
+  `empile`, `tape` pour un texte tapé, `trace` pour un trait SVG avec `pathLength="1"`,
+  `surligne`, `barre`). `--t` : le moment du départ, en secondes depuis le début de la scène;
+  `--d` : la durée de l'animation.
+- `k-cyan`, `k-amber`, `k-violet`, `k-green`, `k-red` : la couleur d'accent d'un bloc.
+- Les styles propres à un module sont dans la balise `<style>` du haut de sa page.
+- Ne pas écrire de doubles accolades dans la page (voir plus haut) : Jekyll les retire.
+
+Pour vérifier une image précise sans tout rejouer :
+<https://ve2cuy.github.io/4204d4/Presentations/08-Dockerfile-Introduction.html?scene=5&t=12>
+ouvre la scène 5, arrêtée à 12 secondes.
+
+### La narration
+
+Le texte de chaque scène est dans son `<p class="narration">`. Il sert aux sous-titres et à la
+liste « Texte de la narration », sous le lecteur, où chaque scène indique le fichier attendu.
+
+Pour ajouter la voix, déposer un fichier audio par scène dans `Presentations/audio/<numero>/`,
+numéroté comme les scènes : `01.mp3`, `02.mp3`… (`.m4a`, `.ogg`, `.opus` et `.wav` aussi). Rien
+d'autre à modifier : après la poussée, le lecteur joue chaque fichier avec sa scène, le bouton
+de la narration apparaît, et la scène s'étire ou se resserre pour suivre la durée de la voix
+(les moments `--t` sont ajustés en proportion). Une scène sans fichier garde sa durée
+`data-duree`.
 
 ## Aperçu local (valider avant de publier)
 

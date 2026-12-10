@@ -1,0 +1,441 @@
+---
+layout: presentation
+title: "Présentation · 08 · Dockerfile – Introduction"
+numero: "08"
+module: "Dockerfile – Introduction"
+description: "Les grandes lignes du module 08 : de la recette à l'image, les directives de base, les couches et le cache, CMD et ENTRYPOINT."
+document: Documentation/Docker/Dockerfile-Introduction.md
+dessin: couches
+---
+<!--
+  Présentation animée du document 08 (Documentation/Docker/Dockerfile-Introduction.md).
+  Une <section class="scene"> par scène : data-titre, data-duree (secondes, sans narration audio) et le
+  texte de la narration dans <p class="narration">. Les éléments animés portent data-a et leur départ --t.
+  Voir GUIDE.md, « Présentations animées ».
+-->
+<style>
+  /* Scène 1 : ouverture */
+  .s-ouverture { flex-direction: row; align-items: center; gap: 30px; padding-top: 70px; padding-bottom: 130px; }
+  .s1-texte { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .s1-texte h1 { margin: 4px 0 0; font: 700 138px/1 var(--display); letter-spacing: -.035em; }
+  .s1-texte h1 span { display: block; }
+  .s1-texte h1 small { display: block; margin-top: 12px; font-size: 70px; font-weight: 600; letter-spacing: -.02em; }
+  .s1-texte p { margin: 6px 0 0; max-width: 700px; font-size: 34px; line-height: 1.4; color: var(--muted); }
+  .s1-pile { flex: none; width: 640px; height: 520px; overflow: visible; }
+  .scene.active .flotte { animation: p-flotte 6s ease-in-out calc(0s - var(--pos, 0s)) infinite; }
+  .s1-pile .couche { fill: color-mix(in srgb, var(--c) 16%, var(--panel)); stroke: var(--c); stroke-width: 3; stroke-linejoin: round; }
+  .s1-pile .trait { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 9; }
+  .s1-pile text { font: 500 30px var(--mono); fill: var(--c); }
+  .s1-pile .ombre { fill: color-mix(in srgb, var(--cyan) 16%, transparent); }
+
+  /* Scène 2 : avant et maintenant */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .duo .panneau { display: flex; flex-direction: column; gap: 28px; min-height: 400px; }
+  .etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; counter-reset: etape; }
+  .etapes li { display: flex; align-items: center; gap: 16px; counter-increment: etape; font-size: 22px; white-space: nowrap; color: var(--muted); }
+  .etapes li::before { content: counter(etape); flex: none; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-2); font: 500 19px var(--mono); color: var(--c); }
+  .etapes code { flex: none; padding: 7px 16px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); font-size: 22px; color: var(--fg); }
+  .verdict { margin: auto 0 0; display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 500; line-height: 1.3; }
+  .recette { display: flex; align-items: center; gap: 16px; }
+  .editeur.mini { flex: none; width: 346px; font-size: 20px; }
+  .editeur.mini .fen-barre { height: 38px; font-size: 15px; }
+  .editeur.mini .code { padding: 10px 0; }
+  .editeur.mini .code .l::before { width: 42px; padding-right: 14px; }
+  .noeud.mini { width: 150px; padding: 16px 10px 14px; }
+  .noeud.mini .ico { width: 84px; height: 58px; }
+  .noeud.mini strong { font-size: 23px; }
+  .lien.mini code { font-size: 20px; }
+  .atouts { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 14px; }
+
+  /* Scène 3 : FROM, RUN, CMD */
+  .s3 { display: grid; grid-template-columns: 820px 1fr; gap: 44px; align-items: start; }
+  .s3 .editeur { font-size: 25px; }
+  .directives { display: flex; flex-direction: column; gap: 20px; }
+  .directive { display: grid; grid-template-columns: 136px 1fr; align-items: center; gap: 24px; min-height: 124px; padding: 18px 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .directive .puce { justify-content: center; height: 58px; padding: 0; font-size: 29px; }
+  .directive strong { display: block; font: 600 27px/1.25 var(--display); }
+  .directive small { display: block; margin-top: 5px; font-size: 21px; line-height: 1.35; color: var(--muted); }
+
+  /* Scène 4 : build, puis run */
+  .s4 { display: flex; flex-direction: column; gap: 28px; }
+  .s4 .terminal { position: relative; }
+  .notes { position: absolute; right: 24px; top: 62px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .notes .puce { height: 44px; font-size: 21px; font-family: var(--body); }
+  .notes .puce code { font-weight: 500; font-size: 23px; }
+
+  /* Scène 5 : couches et cache */
+  .s5 { display: grid; grid-template-columns: 630px 1fr; gap: 50px; align-items: start; }
+  .s5 .editeur { font-size: 25px; }
+  .compare { margin-top: 30px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 20px; font-size: 22px; color: var(--muted); }
+  .compare i { display: block; height: 22px; border-radius: 7px; background: var(--c); }
+  .compare b { grid-column: 1 / -1; font: 500 19px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .pile-tete { display: flex; align-items: center; gap: 16px; height: 48px; margin-bottom: 18px; font-size: 24px; color: var(--muted); }
+  .pile { display: flex; flex-direction: column-reverse; gap: 10px; }
+  .strate { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 66px; padding: 0 12px 0 24px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 50%, var(--line)); background: color-mix(in srgb, var(--c) 11%, var(--panel)); font-size: 24px; }
+  .strate code b { font-weight: 500; color: var(--c); }
+  .etat { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 10px; background: var(--c); color: var(--bg); font: 500 20px var(--mono); letter-spacing: .06em; }
+  .etat svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .nocache { margin-top: 24px; display: flex; align-items: center; gap: 16px; font-size: 24px; color: var(--muted); }
+
+  /* Scène 6 : la boîte à outils */
+  .outils { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .outil { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 22px 28px 24px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); }
+  .outil .halo { position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--c); box-shadow: 0 26px 50px -34px var(--c); pointer-events: none; }
+  .outil .nom { font: 500 36px/1.2 var(--mono); color: var(--c); }
+  .outil .nom small { font-size: 22px; color: var(--muted); }
+  .outil p { margin: 0 0 6px; font-size: 23px; line-height: 1.35; }
+  .outil .corps code { display: inline-block; padding: 5px 12px; border-radius: 9px; background: var(--panel-2); border: 1px solid var(--line); font-size: 19px; color: var(--muted); white-space: nowrap; }
+  .note { margin: 24px 0 0; display: flex; align-items: center; gap: 16px; font-size: 24px; color: var(--muted); }
+
+  /* Scène 7 : CMD ou ENTRYPOINT */
+  .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .versus .panneau { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px 28px 20px; }
+  .v-tete { display: flex; align-items: baseline; gap: 16px; }
+  .v-tete code { font: 500 36px/1.1 var(--mono); color: var(--c); }
+  .v-tete span { font-size: 24px; color: var(--muted); }
+  .v-code { display: inline-block; padding: 6px 16px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); font: 400 22px/1.5 var(--mono); white-space: nowrap; }
+  .v-code b { font-weight: 500; color: var(--c); }
+  .v-term { align-self: stretch; font: 400 22px/1.7 var(--mono); }
+  .v-term .cmd, .v-term .out { display: flex; align-items: center; gap: 14px; white-space: pre; }
+  .v-term .cmd::before { content: "$"; color: var(--green); }
+  .v-term .out { padding-left: 27px; color: var(--c); }
+  .v-tag { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); font: 400 17px var(--body); color: var(--muted); }
+  .ensemble { margin-top: 24px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 22px; padding: 20px 28px; }
+  .ensemble .e-codes { display: flex; align-items: center; gap: 14px; font-size: 26px; color: var(--muted); }
+  .ensemble .e-res { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 30px; font: 400 20px/1.5 var(--mono); white-space: nowrap; }
+  .ensemble .e-res span { color: var(--muted); }
+  .ensemble .e-res b { font-weight: 500; color: var(--c); }
+
+  /* Scène 8 : en laboratoire */
+  .projets { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 40px; }
+  .projet { display: flex; align-items: center; gap: 26px; padding: 30px 30px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); color: var(--c); }
+  .projet .ico { flex: none; width: 120px; height: 84px; }
+  .projet strong { display: block; font: 700 29px/1.2 var(--display); color: var(--fg); }
+  .projet small { display: block; margin-top: 6px; font: 400 19px/1.4 var(--mono); color: var(--muted); }
+  .chaine.large .noeud { width: 350px; gap: 10px; padding: 30px 14px 28px; }
+  .chaine.large .noeud .ico { width: 124px; height: 86px; }
+
+  /* Scène 9 : à retenir */
+  .s9 { display: grid; grid-template-columns: 1fr 400px; gap: 50px; align-items: center; }
+  .retenir { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+  .retenir li { display: flex; align-items: center; gap: 22px; padding: 16px 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .retenir strong { display: block; font: 600 29px/1.25 var(--display); }
+  .retenir small { display: block; margin-top: 3px; font-size: 21px; color: var(--muted); }
+  .retenir code { font-size: .92em; color: var(--c); }
+  .fiche { border-radius: 20px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 40px 70px -46px var(--amber); }
+  .fiche .vignette { position: relative; height: 190px; display: flex; align-items: center; justify-content: center; background: var(--panel-2); border-bottom: 1px solid var(--line); color: var(--amber); }
+  .fiche .vignette .ico { width: 190px; height: 130px; }
+  .fiche .vignette b { position: absolute; left: 20px; top: 16px; font: 500 26px/1 var(--mono); }
+  .fiche .info { padding: 20px 24px 24px; }
+  .fiche .info strong { display: block; font: 600 27px/1.3 var(--body); }
+  .fiche .info small { display: block; margin-top: 8px; font-size: 20px; line-height: 1.4; color: var(--muted); }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-doc" viewBox="58 2 84 92"><path d="M72 14h56a5 5 0 0 1 5 5v64a5 5 0 0 1-5 5H72a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"/><rect x="88" y="8" width="24" height="12" rx="3"/><path d="M80 36h40M80 48h40M80 60h26M80 72h32"/></symbol>
+    <symbol id="i-couches" viewBox="50 12 100 78"><path d="M100 18l44 18-44 18-44-18z"/><path d="M56 52l44 18 44-18M56 66l44 18 44-18"/></symbol>
+    <symbol id="i-conteneur" viewBox="46 22 108 60"><rect x="52" y="30" width="96" height="44" rx="3"/><path d="M64 36v32M76 36v32M88 36v32M100 36v32M112 36v32M124 36v32M136 36v32"/></symbol>
+    <symbol id="i-nuage" viewBox="44 4 112 78"><path d="M70 74h62a18 18 0 0 0 2-36 26 26 0 0 0-50-6 20 20 0 0 0-14 42z"/><path d="M100 64V44M90 53l10-10 10 10"/></symbol>
+    <symbol id="i-chat" viewBox="40 10 120 80"><path d="M70 40l-6-24 22 14h28l22-14-6 24v20c0 14-14 24-30 24s-30-10-30-24z"/><circle cx="88" cy="54" r="3"/><circle cx="112" cy="54" r="3"/><path d="M96 66l4 4 4-4M60 62h-14M60 70h-12M140 62h14M140 70h12"/></symbol>
+    <symbol id="i-terminal" viewBox="48 12 104 76"><rect x="54" y="18" width="92" height="64" rx="6"/><path d="M54 32h92"/><circle cx="63" cy="25" r="2"/><circle cx="71" cy="25" r="2"/><path d="M68 50l10 8-10 8M86 66h22"/></symbol>
+    <symbol id="i-web" viewBox="48 12 104 76"><rect x="54" y="18" width="92" height="64" rx="6"/><path d="M54 32h92"/><circle cx="63" cy="25" r="2"/><circle cx="71" cy="25" r="2"/><path d="M66 44h30M66 54h46M66 64h38M122 44h12v12h-12z"/></symbol>
+  </defs>
+</svg>
+
+<!-- 1. Ouverture -->
+<section class="scene s-ouverture" data-titre="Ouverture" data-duree="9">
+  <p class="narration">Module 8. Le Dockerfile : la recette qui permet de construire ses propres images Docker.</p>
+  <div class="s1-texte">
+    <span class="s-kicker" data-a="fondu" style="--t:.3s">420-4D4 · Serveurs Internet · module <b>08</b></span>
+    <h1><span data-a="monte" style="--t:.5s"><b class="c-cyan" style="font-weight:inherit">D</b>ockerfile</span><small data-a="monte" style="--t:1s"><b class="c-amber" style="font-weight:inherit">I</b>ntroduction</small></h1>
+    <p data-a="monte" style="--t:1.7s">De la recette à l'image : construire ses propres images Docker.</p>
+  </div>
+  <svg class="s1-pile flotte" viewBox="0 0 640 520" aria-hidden="true">
+    <ellipse class="ombre" cx="250" cy="470" rx="190" ry="20" data-a="fondu" style="--t:2.4s"/>
+    <g class="k-violet" data-a="empile" style="--t:2.4s"><path class="couche" d="M250 272l200 82-200 82-200-82z"/><path class="trait" d="M464 354h44"/><text x="522" y="364">FROM</text></g>
+    <g class="k-amber" data-a="empile" style="--t:3s"><path class="couche" d="M250 186l200 82-200 82-200-82z"/><path class="trait" d="M464 268h44"/><text x="522" y="278">RUN</text></g>
+    <g class="k-cyan" data-a="empile" style="--t:3.6s"><path class="couche" d="M250 100l200 82-200 82-200-82z"/><path class="trait" d="M464 182h44"/><text x="522" y="192">COPY</text></g>
+  </svg>
+</section>
+
+<!-- 2. Pourquoi un Dockerfile? -->
+<section class="scene" data-titre="Pourquoi un Dockerfile?" data-duree="21">
+  <p class="narration">Jusqu'ici, on personnalisait un conteneur à la main, puis on en tirait une image. Ça fonctionne, mais rien n'est écrit : impossible de refaire l'image à l'identique. Le Dockerfile règle le problème : un simple fichier texte qui décrit, étape par étape, comment construire l'image.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le point de départ</span>
+    <h2 data-a="monte" style="--t:.3s">Pourquoi un Dockerfile?</h2>
+  </header>
+  <div class="duo">
+    <article class="panneau k-amber" data-a="monte" style="--t:.8s">
+      <span class="etq">Avant · à la main</span>
+      <ol class="etapes">
+        <li data-a="gauche" style="--t:1.5s"><code>docker run -it ubuntu</code>démarrer un conteneur</li>
+        <li data-a="gauche" style="--t:2.6s"><code>apt-get install …</code>le modifier à la main</li>
+        <li data-a="gauche" style="--t:3.8s"><code>docker commit</code>en tirer une image</li>
+      </ol>
+      <p class="verdict k-red" data-a="zoom" style="--t:7.4s">
+        <span class="rond"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+        Rien n'est écrit : impossible à refaire à l'identique.
+      </p>
+    </article>
+    <article class="panneau k-green" data-a="monte" style="--t:12.3s">
+      <span class="etq">Maintenant · une recette</span>
+      <div class="recette">
+        <div class="editeur mini k-green">
+          <div class="fen-barre"><i></i><i></i><i></i><span>Dockerfile</span></div>
+          <div class="code">
+            <div class="l"><span data-a="tape" style="--t:13s"><b class="k">FROM</b> ubuntu</span></div>
+            <div class="l"><span data-a="tape" style="--t:13.6s"><b class="k">RUN</b> apt-get install nano</span></div>
+            <div class="l"><span data-a="tape" style="--t:14.2s"><b class="k">CMD</b> <span class="s">["/hello.sh"]</span></span></div>
+          </div>
+        </div>
+        <div class="lien mini">
+          <code data-a="fondu" style="--t:15.2s">build</code>
+          <svg viewBox="0 0 100 28"><path pathLength="1" data-a="trace" style="--t:15.2s" d="M4 14h88"/><path data-a="fondu" style="--t:15.9s" d="M82 5l11 9-11 9"/></svg>
+        </div>
+        <div class="noeud mini" data-a="zoom" style="--t:16.1s"><svg class="ico"><use href="#i-couches"/></svg><strong>Image</strong></div>
+      </div>
+      <div class="atouts">
+        <span class="puce" data-a="zoom" style="--t:17.2s">Reproductible</span>
+        <span class="puce" data-a="zoom" style="--t:17.7s">Lisible</span>
+        <span class="puce" data-a="zoom" style="--t:18.2s">Versionné</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 3. FROM, RUN, CMD -->
+<section class="scene" data-titre="FROM, RUN, CMD" data-duree="17">
+  <p class="narration">Trois directives forment la base. FROM : l'image de départ. RUN : les commandes à exécuter pendant la construction de l'image. Et CMD : la commande lancée au démarrage du conteneur.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">les directives de base</span>
+    <h2 data-a="monte" style="--t:.3s">Trois directives pour commencer</h2>
+  </header>
+  <div class="s3">
+    <div class="editeur" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>Dockerfile</span></div>
+      <div class="code">
+        <div class="l"><span class="r" data-a="tape" style="--t:3.2s"># À partir d'une image</span></div>
+        <div class="l k-cyan" data-a="surligne" style="--t:3.6s"><span data-a="tape" style="--t:3.5s"><b class="k ton">FROM</b> ubuntu</span></div>
+        <div class="l">&nbsp;</div>
+        <div class="l"><span class="r" data-a="tape" style="--t:5.5s"># Exécuter des commandes dans l'image</span></div>
+        <div class="l k-amber" data-a="surligne" style="--t:6.1s"><span data-a="tape" style="--t:5.9s; --d:1.3s"><b class="k ton">RUN</b> apt-get update &amp;&amp; apt-get install nano -y</span></div>
+        <div class="l">&nbsp;</div>
+        <div class="l"><span class="r" data-a="tape" style="--t:11.4s"># Commande à exécuter au démarrage</span></div>
+        <div class="l k-violet" data-a="surligne" style="--t:12s"><span data-a="tape" style="--t:11.8s"><b class="k ton">CMD</b> <span class="s">["/hello.sh"]</span></span></div>
+      </div>
+    </div>
+    <div class="directives">
+      <div class="directive k-cyan" data-a="droite" style="--t:1.1s">
+        <span class="puce">FROM</span>
+        <div data-a="fondu" style="--t:3.7s"><strong>L'image de départ</strong><small>ubuntu, alpine, nginx…</small></div>
+      </div>
+      <div class="directive k-amber" data-a="droite" style="--t:1.5s">
+        <span class="puce">RUN</span>
+        <div data-a="fondu" style="--t:6.3s"><strong>Pendant la construction</strong><small>installer, configurer, compiler</small></div>
+      </div>
+      <div class="directive k-violet" data-a="droite" style="--t:1.9s">
+        <span class="puce">CMD</span>
+        <div data-a="fondu" style="--t:12.1s"><strong>Au démarrage du conteneur</strong><small>la commande lancée par défaut</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. build, puis run -->
+<section class="scene" data-titre="build, puis run" data-duree="19">
+  <p class="narration">Deux commandes suffisent. docker build lit le Dockerfile et produit l'image; l'option -t lui donne un nom, et le point final désigne le dossier de travail. Ensuite, docker run démarre un conteneur à partir de cette image.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">de la recette au conteneur</span>
+    <h2 data-a="monte" style="--t:.3s">Construire, puis démarrer</h2>
+  </header>
+  <div class="s4">
+    <div class="chaine">
+      <div class="noeud k-violet" data-a="zoom" style="--t:.8s"><svg class="ico"><use href="#i-doc"/></svg><strong>Dockerfile</strong><small>la recette</small></div>
+      <div class="lien k-amber">
+        <code data-a="fondu" style="--t:2.5s">docker build</code>
+        <svg viewBox="0 0 300 28"><path pathLength="1" data-a="trace" style="--t:2.5s" d="M4 14h288"/><path data-a="fondu" style="--t:3.3s" d="M280 4l13 10-13 10"/></svg>
+      </div>
+      <div class="noeud k-amber" data-a="zoom" style="--t:3.5s"><svg class="ico"><use href="#i-couches"/></svg><strong>Image</strong><small>exercice01:latest</small></div>
+      <div class="lien k-cyan">
+        <code data-a="fondu" style="--t:13.1s">docker run</code>
+        <svg viewBox="0 0 300 28"><path pathLength="1" data-a="trace" style="--t:13.1s" d="M4 14h288"/><path data-a="fondu" style="--t:13.9s" d="M280 4l13 10-13 10"/></svg>
+      </div>
+      <div class="noeud k-cyan" data-a="zoom" style="--t:14.1s"><svg class="ico"><use href="#i-conteneur"/></svg><strong>Conteneur</strong><small>en exécution</small></div>
+    </div>
+    <div class="terminal" data-a="monte" style="--t:1.2s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:2.7s; --d:1.1s">docker build <mark class="k-amber" data-a="surligne" style="--t:7s">-t exercice01</mark> <mark class="k-cyan" data-a="surligne" style="--t:9.8s">.</mark></span></span>
+        <span class="out" data-a="fondu" style="--t:4.2s"> =&gt; [1/2] FROM docker.io/library/ubuntu</span>
+        <span class="out" data-a="fondu" style="--t:4.8s"> =&gt; naming to docker.io/library/exercice01:latest</span>
+        <span class="cmd" data-a="fondu" style="--t:13.1s"><span data-a="tape" style="--t:13.4s">docker run exercice01</span></span>
+        <span class="out ton k-cyan" data-a="fondu" style="--t:14.8s">Ici la voix des Mistérons!</span>
+      </div>
+      <div class="notes">
+        <span class="puce k-amber" data-a="droite" style="--t:7s"><code>-t</code> le nom de l'image</span>
+        <span class="puce k-cyan" data-a="droite" style="--t:9.8s"><code>.</code> le contexte : le dossier courant</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Couches et cache -->
+<section class="scene" data-titre="Les couches et le cache" data-duree="25">
+  <p class="narration">Chaque directive ajoute une couche à l'image, et Docker garde ces couches en cache. À la reconstruction, si seul le fichier app.py a changé, les premières couches sont réutilisées : seule la dernière est refaite. Résultat : des constructions beaucoup plus rapides. Au besoin, l'option --no-cache force une reconstruction complète.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">sous le capot</span>
+    <h2 data-a="monte" style="--t:.3s">Une directive, une couche</h2>
+  </header>
+  <div class="s5">
+    <div>
+      <div class="editeur" data-a="monte" style="--t:.7s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>Dockerfile</span></div>
+        <div class="code">
+          <div class="l"><span data-a="tape" style="--t:1.2s; --d:.5s"><b class="k">FROM</b> ubuntu:22.04</span></div>
+          <div class="l"><span data-a="tape" style="--t:1.9s; --d:.5s"><b class="k">RUN</b> apt-get update</span></div>
+          <div class="l"><span data-a="tape" style="--t:2.6s; --d:.5s"><b class="k">RUN</b> apt-get install -y python3</span></div>
+          <div class="l k-amber" data-a="surligne" style="--t:8s"><span data-a="tape" style="--t:3.3s; --d:.5s"><b class="k">COPY</b> app.py /app/</span></div>
+        </div>
+      </div>
+      <div class="compare" data-a="fondu" style="--t:15.6s">
+        <b>Durée de la construction</b>
+        <span>1<sup>re</sup> fois</span><i class="k-amber" data-a="barre" style="--t:15.9s; --d:1.4s; width:100%"></i>
+        <span>2<sup>e</sup> fois</span><i class="k-green" data-a="barre" style="--t:17.2s; --d:.5s; width:14%"></i>
+      </div>
+    </div>
+    <div>
+      <div class="pile-tete" data-a="fondu" style="--t:6.8s"><span class="puce pleine k-amber"><span>2<sup>e</sup> construction</span></span><span>seul <code>app.py</code> a changé</span></div>
+      <div class="pile">
+        <div class="strate k-violet" data-a="empile" style="--t:1.5s"><code><b>FROM</b> ubuntu:22.04</code><span class="etat k-green" data-a="zoom" style="--t:10s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>CACHED</span></div>
+        <div class="strate k-cyan" data-a="empile" style="--t:2.2s"><code><b>RUN</b> apt-get update</code><span class="etat k-green" data-a="zoom" style="--t:10.5s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>CACHED</span></div>
+        <div class="strate k-violet" data-a="empile" style="--t:2.9s"><code><b>RUN</b> apt-get install -y python3</code><span class="etat k-green" data-a="zoom" style="--t:11s"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>CACHED</span></div>
+        <div class="strate k-amber" data-a="empile" style="--t:3.6s"><code><b>COPY</b> app.py /app/</code><span class="etat k-amber" data-a="zoom" style="--t:12.6s"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>refaite</span></div>
+      </div>
+      <div class="nocache" data-a="monte" style="--t:19.8s"><code class="puce k-red">docker build --no-cache</code>tout reconstruire</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. La boîte à outils -->
+<section class="scene" data-titre="La boîte à outils" data-duree="23">
+  <p class="narration">Autour de ce trio, d'autres directives complètent la boîte à outils. COPY ajoute des fichiers à l'image. WORKDIR fixe le dossier de travail. ENV définit des variables d'environnement, et ARG, des valeurs fournies au moment de la construction. EXPOSE annonce le port d'écoute. Enfin, LABEL décrit l'image.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">les autres directives</span>
+    <h2 data-a="monte" style="--t:.3s">La boîte à outils</h2>
+  </header>
+  <div class="outils">
+    <article class="outil k-cyan" data-a="zoom" style="--t:1s">
+      <i class="halo" data-a="allume" style="--t:5.4s"></i>
+      <code class="nom">COPY <small>· ADD</small></code>
+      <div class="corps" data-a="fondu" style="--t:5.4s"><p>Ajouter des fichiers à l'image</p><code>COPY . /usr/share/nginx/html</code></div>
+    </article>
+    <article class="outil k-violet" data-a="zoom" style="--t:1.25s">
+      <i class="halo" data-a="allume" style="--t:7.9s"></i>
+      <code class="nom">WORKDIR</code>
+      <div class="corps" data-a="fondu" style="--t:7.9s"><p>Fixer le dossier de travail</p><code>WORKDIR /usr/share/nginx/html</code></div>
+    </article>
+    <article class="outil k-amber" data-a="zoom" style="--t:1.5s">
+      <i class="halo" data-a="allume" style="--t:10.5s"></i>
+      <code class="nom">ENV</code>
+      <div class="corps" data-a="fondu" style="--t:10.5s"><p>Variables d'environnement</p><code>ENV ADRESSE_DNS=1.1.1.1</code></div>
+    </article>
+    <article class="outil k-green" data-a="zoom" style="--t:1.75s">
+      <i class="halo" data-a="allume" style="--t:13.9s"></i>
+      <code class="nom">ARG</code>
+      <div class="corps" data-a="fondu" style="--t:13.9s"><p>Valeurs fournies à la construction</p><code>--build-arg BUILD_VERSION=1.0</code></div>
+    </article>
+    <article class="outil k-red" data-a="zoom" style="--t:2s">
+      <i class="halo" data-a="allume" style="--t:18s"></i>
+      <code class="nom">EXPOSE</code>
+      <div class="corps" data-a="fondu" style="--t:18s"><p>Annoncer le port d'écoute</p><code>EXPOSE 8080</code></div>
+    </article>
+    <article class="outil k-cyan" data-a="zoom" style="--t:2.25s">
+      <i class="halo" data-a="allume" style="--t:20.3s"></i>
+      <code class="nom">LABEL</code>
+      <div class="corps" data-a="fondu" style="--t:20.3s"><p>Décrire l'image : auteur, version…</p><code>LABEL Auteur="Moi Moi"</code></div>
+    </article>
+  </div>
+  <p class="note" data-a="monte" style="--t:3.2s"><code class="puce k-violet">.dockerignore</code>exclut des fichiers du contexte de construction</p>
+</section>
+
+<!-- 7. CMD ou ENTRYPOINT -->
+<section class="scene" data-titre="CMD ou ENTRYPOINT?" data-duree="23">
+  <p class="narration">CMD ou ENTRYPOINT? CMD fournit la commande par défaut : on peut la remplacer au lancement du conteneur. ENTRYPOINT fixe le programme principal : les arguments de docker run s'y ajoutent, sans le remplacer. Ensemble, ENTRYPOINT définit l'exécutable, et CMD, ses arguments par défaut.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">au démarrage du conteneur</span>
+    <h2 data-a="monte" style="--t:.3s">CMD ou ENTRYPOINT?</h2>
+  </header>
+  <div class="versus">
+    <article class="panneau k-violet" data-a="monte" style="--t:.8s">
+      <div class="v-tete"><code>CMD</code><span data-a="fondu" style="--t:2s">la commande par défaut, remplaçable</span></div>
+      <code class="v-code" data-a="fondu" style="--t:2.7s"><b>CMD</b> ["echo", "Hello World"]</code>
+      <div class="v-term">
+        <span class="cmd" data-a="fondu" style="--t:3.5s">docker run mon-image</span>
+        <span class="out" data-a="fondu" style="--t:4.3s">Hello World</span>
+        <span class="cmd" data-a="fondu" style="--t:5.3s">docker run mon-image echo "Autre message"</span>
+        <span class="out" data-a="fondu" style="--t:6.3s">Autre message<i class="v-tag" data-a="zoom" style="--t:6.8s">le CMD est remplacé</i></span>
+      </div>
+    </article>
+    <article class="panneau k-cyan" data-a="monte" style="--t:1.1s">
+      <div class="v-tete"><code>ENTRYPOINT</code><span data-a="fondu" style="--t:8.6s">le programme principal (PID 1)</span></div>
+      <code class="v-code" data-a="fondu" style="--t:9.3s"><b>ENTRYPOINT</b> ["echo"]</code>
+      <div class="v-term">
+        <span class="cmd" data-a="fondu" style="--t:10.5s">docker run mon-image "Hello World"</span>
+        <span class="out" data-a="fondu" style="--t:11.3s">Hello World</span>
+        <span class="cmd" data-a="fondu" style="--t:12.3s">docker run mon-image "Bonjour"</span>
+        <span class="out" data-a="fondu" style="--t:13.1s">Bonjour<i class="v-tag" data-a="zoom" style="--t:13.6s">l'argument s'ajoute à echo</i></span>
+      </div>
+    </article>
+  </div>
+  <div class="ensemble panneau k-green" data-a="monte" style="--t:16.5s">
+    <span class="etq">Ensemble</span>
+    <div class="e-codes"><code class="v-code"><b>ENTRYPOINT</b> ["curl"]</code>+<code class="v-code"><b>CMD</b> ["--help"]</code></div>
+    <div class="e-res">
+      <div data-a="fondu" style="--t:18.2s">docker run mon-image <span>→</span> <b>curl --help</b></div>
+      <div data-a="fondu" style="--t:19.8s">docker run mon-image https://example.com <span>→</span> <b>curl https://example.com</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. En laboratoire -->
+<section class="scene" data-titre="En laboratoire" data-duree="16">
+  <p class="narration">En laboratoire, place à la pratique : emballer un programme compilé, puis un site web complet. On construit l'image, on la teste dans un conteneur, puis on la publie sur Docker Hub.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">place à la pratique</span>
+    <h2 data-a="monte" style="--t:.3s">En laboratoire</h2>
+  </header>
+  <div class="projets">
+    <div class="projet k-violet" data-a="monte" style="--t:1.6s"><svg class="ico"><use href="#i-terminal"/></svg><div><strong>Un programme compilé</strong><small>bonjour.cpp · g++ · image ubuntu</small></div></div>
+    <div class="projet k-amber" data-a="monte" style="--t:4.8s"><svg class="ico"><use href="#i-chat"/></svg><div><strong>Un site web complet</strong><small>SuperMinou · git clone · image httpd</small></div></div>
+  </div>
+  <div class="chaine large">
+    <div class="noeud k-cyan" data-a="zoom" style="--t:8.4s"><svg class="ico"><use href="#i-couches"/></svg><strong>Construire</strong><small>docker build -t test .</small></div>
+    <div class="lien k-cyan"><svg viewBox="0 0 160 28"><path pathLength="1" data-a="trace" style="--t:9.6s; --d:.7s" d="M4 14h148"/><path data-a="fondu" style="--t:10.2s" d="M140 4l13 10-13 10"/></svg></div>
+    <div class="noeud k-green" data-a="zoom" style="--t:10.5s"><svg class="ico"><use href="#i-web"/></svg><strong>Tester</strong><small>docker run -d -p 99:80 test</small></div>
+    <div class="lien k-green"><svg viewBox="0 0 160 28"><path pathLength="1" data-a="trace" style="--t:11.9s; --d:.7s" d="M4 14h148"/><path data-a="fondu" style="--t:12.5s" d="M140 4l13 10-13 10"/></svg></div>
+    <div class="noeud k-red" data-a="zoom" style="--t:12.8s"><svg class="ico"><use href="#i-nuage"/></svg><strong>Publier</strong><small>docker push · Docker Hub</small></div>
+  </div>
+</section>
+
+<!-- 9. À retenir -->
+<section class="scene" data-titre="À retenir" data-duree="22">
+  <p class="narration">À retenir. Le Dockerfile est la recette de l'image. FROM, RUN et CMD en forment la base. Chaque directive crée une couche, gardée en cache. Et deux commandes mènent de la recette au conteneur : build, puis run. La suite, et les laboratoires, se trouvent dans le document 8.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">en résumé</span>
+    <h2 data-a="monte" style="--t:.3s">À retenir</h2>
+  </header>
+  <div class="s9">
+    <ul class="retenir">
+      <li class="k-cyan" data-a="gauche" style="--t:1.3s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:1.7s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Le Dockerfile : la recette de l'image</strong><small>un fichier texte, reproductible</small></div></li>
+      <li class="k-amber" data-a="gauche" style="--t:4.4s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:4.8s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong><code>FROM</code>, <code>RUN</code>, <code>CMD</code> : la base</strong><small>l'image de départ, la construction, le démarrage</small></div></li>
+      <li class="k-violet" data-a="gauche" style="--t:7.2s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:7.6s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Une directive, une couche</strong><small>gardée en cache pour les constructions suivantes</small></div></li>
+      <li class="k-green" data-a="gauche" style="--t:11.1s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:11.5s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong><code>docker build</code>, puis <code>docker run</code></strong><small>de la recette à l'image, de l'image au conteneur</small></div></li>
+    </ul>
+    <div class="fiche" data-a="zoom" style="--t:16.6s">
+      <div class="vignette"><b>08</b><svg class="ico"><use href="#i-couches"/></svg></div>
+      <div class="info"><strong>Dockerfile – Introduction</strong><small>Le document complet : exemples, laboratoires et quiz de compréhension</small></div>
+    </div>
+  </div>
+</section>

@@ -111,7 +111,12 @@
       if (d.notes) { const no = el("span", "notes"); no.textContent = d.notes; info.append(no); }
       if (bloc) {
         const liens = el("span", "liens");
-        for (const a of d.autres) { const b = el("a", "lien-sec"); b.href = a.getAttribute("href"); b.textContent = a.textContent.trim(); liens.append(b); }
+        for (const a of d.autres) {
+          const b = el("a", "lien-sec"); b.href = a.getAttribute("href"); b.textContent = a.textContent.trim();
+          // Lien vers la présentation animée du module (dossier Presentations/) : bouton mis en évidence
+          if (/(^|\/)Presentations\/[^/]+\.html/.test(a.getAttribute("href"))) { b.classList.add("presentation"); b.title = "Présentation animée du module"; }
+          liens.append(b);
+        }
         info.append(liens);
       }
       carte.append(v, info);

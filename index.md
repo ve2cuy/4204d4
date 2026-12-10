@@ -67,7 +67,7 @@ Ce cours permettra à l'étudiant, à partir de l'approche DevOps, de réaliser,
   - Un exemple complexe et sa conversion en JSON
 - ![](dessins/nuage.svg) 07 · [Docker Hub](Documentation/Docker/Docker-Hub.md)
   - Publier une image personnalisée · stockage persistant
-- ![](dessins/couches.svg) 08 · [Dockerfile – Introduction](Documentation/Docker/Dockerfile-Introduction.md)
+- ![](dessins/couches.svg) 08 · [Dockerfile – Introduction](Documentation/Docker/Dockerfile-Introduction.md) · [Présentation](Presentations/08-Dockerfile-Introduction.html)
   - FROM, RUN, COPY, ENV, WORKDIR, EXPOSE · CMD et ENTRYPOINT · cache
 - ![](dessins/etiquette.svg) 09 · [Convention de nommage des labels](Documentation/Docker/Dockerfile-convention-de-nommage.md)
   - Métadonnées des images · OCI et org.label-schema · Compose · laboratoires

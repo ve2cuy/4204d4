@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'fr' }}">
+<head>
+{%- comment -%}
+  Présentation animée d'un module (Presentations/NN-Nom.html) : les scènes de la page sont jouées par
+  assets/js/presentation.js, dans un canevas de 1600 × 900 mis à l'échelle. Voir GUIDE.md,
+  « Présentations animées ».
+{%- endcomment %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | default: page.module | strip_html }} · {{ site.title }}</title>
+<meta name="description" content="{{ page.description | default: site.description }}">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+<link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="preload" href="{{ '/assets/fonts/sora-latin-700-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ '/assets/css/ve2cuy.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="{{ '/assets/css/presentation.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<script>
+  // Thème choisi par le bouton, appliqué avant l'affichage (même clé que le reste du site).
+  try { var t = localStorage.getItem("ve2cuy-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="{{ '/assets/js/theme.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+<script src="{{ '/assets/js/presentation.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+</head>
+{%- assign doc_url = page.document | replace: '.md', '.html' | relative_url %}
+{%- assign doc_nom = page.document | split: '/' | last | remove: '.md' | remove: '.html' %}
+{%- assign audio_dossier = '/Presentations/audio/' | append: page.numero | append: '/' %}
+<body class="p-corps">
+<header class="site-head">
+  <div class="wrap nav">
+    <a class="lockup" href="{{ '/' | relative_url }}">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="none" stroke="var(--line-2)" stroke-width="2"/><rect x="8" y="20" width="4" height="8" rx="1" fill="var(--cyan)"/><rect x="16" y="14" width="4" height="14" rx="1" fill="var(--amber)"/><rect x="24" y="8" width="4" height="20" rx="1" fill="var(--violet)"/></svg>
+      <span class="name"><small>{{ site.cours_code }}</small>{{ site.cours_nom }}</span>
+    </a>
+    <nav class="nav-links" aria-label="Menu principal">
+      <a href="{{ '/' | relative_url }}#documents">Documents</a>
+      {%- if page.document %}
+      <a href="{{ doc_url }}">Document {{ page.numero }}</a>
+      {%- endif %}
+      <button type="button" class="theme-toggle" aria-label="Changer de thème (clair ou sombre)">
+        <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span class="label">THÈME</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="p-page">
+  <div class="p-lecteur" id="lecteur">
+    <div class="p-zone">
+      <div class="p-cadre" id="p-cadre">
+        <div class="p-canevas" id="p-canevas">
+          <div class="p-chrome" aria-hidden="true">
+            <span>{{ site.cours_code }} · <b>{{ page.numero }}</b> · {{ page.module }}</span>
+            <span id="p-compteur"></span>
+          </div>
+{{ content }}
+          <div class="p-affiche" id="p-affiche">
+            {%- if page.dessin %}
+            <span class="p-affiche-dessin" style="--icon: url('{{ '/dessins/' | append: page.dessin | append: '.svg' | relative_url }}')" aria-hidden="true"></span>
+            {%- endif %}
+            <span class="s-kicker">{{ site.cours_code }} · {{ site.cours_nom }} · présentation du module <b>{{ page.numero }}</b></span>
+            <strong class="p-affiche-titre titre-auto">{{ page.module }}</strong>
+            <span class="p-affiche-desc">{{ page.description }}</span>
+            <button type="button" class="p-lancer" id="p-lancer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <span>Lancer la présentation<small id="p-resume"></small></span>
+            </button>
+          </div>
+          <div class="p-fin" id="p-fin" hidden>
+            <span class="s-kicker">fin de la présentation · module <b>{{ page.numero }}</b></span>
+            <strong class="p-affiche-titre titre-auto">{{ page.module }}</strong>
+            <div class="p-fin-actions">
+              <button type="button" class="p-bouton" id="p-revoir">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg>Revoir
+              </button>
+              {%- if page.document %}
+              <a class="p-bouton principal" href="{{ doc_url }}">Lire le document {{ page.numero }}</a>
+              {%- if site.data.quiz[doc_nom] %}
+              <a class="p-bouton" href="{{ doc_url }}#quiz">Faire le quiz</a>
+              {%- endif %}
+              {%- endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="p-soustitres" id="p-soustitres" aria-hidden="true"><span></span></div>
+      <div class="p-barre" role="group" aria-label="Commandes de la présentation">
+        <button type="button" class="p-cmd" id="p-prec" aria-label="Scène précédente" title="Scène précédente (←)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6zM6 6v12"/></svg>
+        </button>
+        <button type="button" class="p-cmd p-jouer" id="p-jouer" aria-label="Lecture" title="Lecture ou pause (espace)">
+          <svg class="i-lecture" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        </button>
+        <button type="button" class="p-cmd" id="p-suiv" aria-label="Scène suivante" title="Scène suivante (→)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6zM18 6v12"/></svg>
+        </button>
+        <div class="p-progres" id="p-progres"></div>
+        <span class="p-temps" id="p-temps">0:00 / 0:00</span>
+        <button type="button" class="p-cmd" id="p-st" aria-pressed="true" aria-label="Sous-titres" title="Sous-titres (C)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M13 15h4M7 11h2M11 11h6"/></svg>
+        </button>
+        <button type="button" class="p-cmd" id="p-son" aria-pressed="true" aria-label="Narration" title="Narration (M)" hidden>
+          <svg class="i-son" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+          <svg class="i-muet" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg>
+        </button>
+        <button type="button" class="p-cmd" id="p-ecran" aria-label="Plein écran" title="Plein écran (F)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <section class="p-infos">
+    <span class="kicker">présentation du module {{ page.numero }}</span>
+    <h1>{{ page.module }}</h1>
+    <p class="p-infos-desc">{{ page.description }}</p>
+    <p class="p-infos-liens">
+      {%- if page.document %}
+      <a class="p-bouton principal" href="{{ doc_url }}">Lire le document {{ page.numero }}</a>
+      {%- if site.data.quiz[doc_nom] %}
+      <a class="p-bouton" href="{{ doc_url }}#quiz">Faire le quiz</a>
+      {%- endif %}
+      {%- endif %}
+      <a class="p-bouton" href="{{ '/' | relative_url }}#documents">Tous les documents</a>
+    </p>
+    <p class="p-touches">Clavier : <kbd>espace</kbd> lecture ou pause · <kbd>←</kbd> <kbd>→</kbd> scène précédente ou suivante · <kbd>C</kbd> sous-titres · <kbd>M</kbd> narration · <kbd>F</kbd> plein écran</p>
+    <details class="p-texte">
+      <summary>Texte de la narration</summary>
+      <ol id="p-texte"></ol>
+    </details>
+    <noscript><p>La présentation s'affiche quand JavaScript est activé. Le contenu complet se trouve dans le <a href="{{ doc_url }}">document {{ page.numero }}</a>.</p></noscript>
+  </section>
+</main>
+
+{%- comment -%} Narration : les fichiers déposés dans Presentations/audio/<numéro>/ (01.mp3, 02.mp3…), un par scène. {%- endcomment %}
+<script type="application/json" id="p-audio">[{% assign premier = true %}{% for f in site.static_files %}{% if f.path contains audio_dossier %}{% unless premier %},{% endunless %}{{ f.path | relative_url | jsonify }}{% assign premier = false %}{% endif %}{% endfor %}]</script>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span class="copy">© {{ site.time | date: '%Y' }} Alain Boudreault (VE2CUY) · Techniques de l'informatique · <a href="https://github.com/{{ site.depot }}/blob/main/{{ page.path }}">source</a></span>
+  </div>
+</footer>
+</body>
+</html>

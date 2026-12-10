@@ -214,6 +214,13 @@ html { scroll-behavior: smooth; }
   font-family: var(--mono); font-size: 12px; text-decoration: none;
 }
 .prose .doc .lien-sec:hover { color: var(--fg); border-color: var(--fg); }
+/* Bouton de la présentation animée du module (lien vers Presentations/…) */
+.prose .doc .lien-sec.presentation {
+  gap: 7px; color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 55%, var(--line-2));
+  background: color-mix(in srgb, var(--cyan) 10%, var(--panel));
+}
+.prose .doc .lien-sec.presentation::before { content: ""; width: 8px; height: 10px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.prose .doc .lien-sec.presentation:hover { color: var(--bg); background: var(--cyan); border-color: var(--cyan); }
 
 /* Image d'en-tête ronde (image_ronde: true dans index.md), pour une photo */
 .hero-image.ronde { border-radius: 50%; object-fit: cover; border: 2px solid var(--line-2); box-shadow: 0 0 0 5px var(--panel); }
