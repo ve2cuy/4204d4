@@ -1,0 +1,466 @@
+---
+layout: presentation
+title: "Présentation · 04 · YAML – Introduction"
+numero: "04"
+module: "YAML – Introduction"
+description: "Les grandes lignes du module 04 : YAML et JSON, les paires clé-valeur, les scalaires, les listes et les structures, l'indentation et les nœuds réutilisables."
+document: Documentation/Yaml/yaml.md
+dessin: yaml
+---
+<!--
+  Présentation animée du document 04 (Documentation/Yaml/yaml.md).
+  Une <section class="scene"> par scène : data-titre, data-duree (secondes, sans narration audio) et le
+  texte de la narration dans <p class="narration">. Les éléments animés portent data-a et leur départ --t.
+  Couleurs : les clés en cyan, les valeurs en ambre, les signes de structure (- [ ] --- | >) en violet,
+  les ancres et les alias en vert, ce qui est invalide en rouge.
+  Voir GUIDE.md, « Présentations animées ».
+-->
+<style>
+  .k-neutre { --c: var(--muted); }
+
+  /* Le YAML et le JSON à l'écran : clé, valeur, signe de structure, ancre */
+  .code .c { color: var(--cyan); }
+  .code .v { color: var(--amber); }
+  .code .t { font-weight: 500; color: var(--violet); }
+  .code .a { font-weight: 500; color: var(--green); }
+  .code .l > span { position: relative; }
+  /* Une pastille au bout d'une ligne de code */
+  .badge { flex: none; align-self: center; margin-left: auto; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid color-mix(in srgb, var(--c) 55%, var(--line)); background: color-mix(in srgb, var(--c) 12%, var(--panel)); color: var(--c); font: 500 17px/1 var(--mono); font-style: normal; white-space: nowrap; }
+  .code .l > span:not(:last-child) { margin-right: 16px; }
+  /* Espaces rendus visibles (·) et repère vertical d'alignement */
+  .esp { color: var(--line-2); }
+  .scene.active [data-teinte] { animation: y-teinte .6s ease calc(var(--t, 0s) * var(--k, 1) - var(--pos, 0s)) both; }
+  @keyframes y-teinte { to { color: var(--c); } }
+  .guide { position: absolute; left: calc(var(--col, 1) * 1ch - 1px); top: 3px; height: calc(var(--n, 3) * 100% - 6px); border-left: 2px dashed color-mix(in srgb, var(--c) 75%, transparent); pointer-events: none; }
+  /* Fenêtre plus petite */
+  .editeur.mini { font-size: 21px; }
+  .editeur.mini .fen-barre { height: 38px; font-size: 15px; }
+  .editeur.mini .code { padding: 10px 0; }
+  .editeur.mini .code .l::before { width: 46px; padding-right: 14px; }
+  .fen-barre .compte { margin-left: auto; font: 500 16px/1 var(--mono); font-style: normal; letter-spacing: .06em; color: var(--c); }
+  /* Carte d'une règle : un signe, un titre, une précision */
+  .regle { display: flex; align-items: center; gap: 20px; padding: 15px 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .regle .puce { flex: none; min-width: 84px; justify-content: center; }
+  .regle strong { display: block; font: 600 25px/1.25 var(--display); }
+  .regle small { display: block; margin-top: 3px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+
+  /* Scène 1 : ouverture (le dessin) */
+  .o-texte h1 { font-size: 172px; }
+  .o-dessin { flex: none; width: 600px; height: 520px; overflow: visible; }
+  .o-dessin .feuille { fill: var(--panel); stroke: var(--line-2); stroke-width: 3; }
+  .o-dessin .barre { fill: none; stroke: var(--c); stroke-width: 15; stroke-linecap: round; }
+  .o-dessin .pt { fill: var(--muted); }
+  .o-dessin .retrait { fill: none; stroke: var(--line-2); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 3 10; }
+  .o-dessin .ombre { fill: color-mix(in srgb, var(--cyan) 14%, transparent); }
+  .o-dessin text { font: 500 24px var(--mono); fill: var(--muted); text-anchor: end; letter-spacing: .08em; }
+
+  /* Scène 2 : YAML et JSON */
+  .s2 { display: grid; grid-template-columns: 1fr 132px 1fr; gap: 18px; align-items: start; }
+  .s2 .editeur { font-size: 23px; }
+  .s2 .lien { align-self: center; gap: 14px; }
+  .ind { display: inline-block; width: 2ch; height: 1.3em; vertical-align: -.3em; border-radius: 4px; background: color-mix(in srgb, var(--cyan) 30%, transparent); box-shadow: inset 0 -3px 0 var(--cyan); }
+  .json .q::before, .json .q::after { content: '"'; }
+  .scene.active .json .acc { animation: y-ponct .6s ease calc(5.8s * var(--k, 1) - var(--pos, 0s)) both; }
+  .scene.active .json .q::before, .scene.active .json .q::after { animation: y-ponct .6s ease calc(7.2s * var(--k, 1) - var(--pos, 0s)) both; }
+  @keyframes y-ponct { to { color: var(--red); } }
+
+  /* Scène 3 : une clé, deux-points, une valeur */
+  .anatomie { padding: 26px 32px 24px; }
+  .paire { display: flex; justify-content: center; align-items: flex-end; gap: 22px; }
+  .morceau { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .morceau code { font: 500 58px/1.1 var(--mono); color: var(--c); white-space: nowrap; }
+  .morceau small { min-width: 100%; padding-top: 11px; border-top: 3px solid var(--c); text-align: center; font: 500 19px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .morceau .vide { display: block; width: 36px; height: 22px; margin: 0 26px 12px; border: 3px solid var(--c); border-top: 0; border-radius: 0 0 5px 5px; }
+  .s3-bas { margin-top: 26px; display: grid; grid-template-columns: 860px 1fr; gap: 36px; align-items: start; }
+  .s3-bas .editeur { font-size: 24px; }
+  .regles { display: flex; flex-direction: column; gap: 14px; }
+
+  /* Scène 4 : les scalaires */
+  .s4 { display: grid; grid-template-columns: 930px 1fr; gap: 36px; align-items: start; }
+  .s4 .editeur { font-size: 24px; line-height: 1.85; }
+  .s4 .regle { min-height: 112px; }
+
+  /* Scène 5 : une chaîne sur plusieurs lignes */
+  .s5 { display: flex; flex-direction: column; gap: 26px; }
+  .rang { display: grid; grid-template-columns: 436px 84px 1fr; gap: 18px; align-items: center; }
+  .rendu { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .rendu .titre { margin: 0; display: flex; align-items: center; gap: 16px; font-size: 25px; }
+  .rendu .titre .puce { height: 44px; min-width: 52px; justify-content: center; font-size: 26px; }
+  .rendu .texte { align-self: stretch; padding: 12px 22px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line-2); font: 400 19px/1.6 var(--mono); white-space: pre; }
+  .rendu .texte mark { color: var(--muted); }
+
+  /* Scène 6 : listes et structures */
+  .s6 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .s6 .editeur { font-size: 24px; }
+  .volet { display: flex; flex-direction: column; gap: 18px; }
+  .legendes { display: flex; flex-wrap: wrap; gap: 12px 26px; font-size: 22px; color: var(--muted); }
+  .legendes span { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .legendes .puce { height: 42px; font-size: 21px; }
+
+  /* Scène 7 : l'indentation */
+  .s7 { display: grid; grid-template-columns: 700px 1fr; gap: 40px; align-items: start; }
+  .s7 .editeur { font-size: 24px; }
+  .s7 .editeur.mini { font-size: 21px; }
+  .s7 .editeur.mini .code .l { padding-right: 14px; }
+  .verdict { margin: 24px 0 0; display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 500; line-height: 1.3; }
+  .fautes { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .fautes .fen-barre span { color: var(--red); }
+
+  /* Scène 8 : les nœuds réutilisables */
+  .s8 { display: grid; grid-template-columns: 1fr 130px 1fr; gap: 18px; align-items: center; }
+  .s8 .editeur { font-size: 23px; }
+  .s8 .lien code { font-size: 20px; }
+  .s8-bas { margin-top: 24px; justify-content: center; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-yaml" viewBox="56 8 88 84"><rect x="62" y="14" width="76" height="72" rx="6"/><path d="M74 30h22M84 42h30M84 54h22M74 66h34M94 78h16"/></symbol>
+  </defs>
+</svg>
+
+<!-- 1. Ouverture -->
+<section class="scene s-ouverture" data-titre="Ouverture" data-duree="11">
+  <p class="narration">Module 4. YAML : un format texte, simple à lire, pour décrire des données. C'est celui des fichiers de Docker Compose et des manifestes de Kubernetes.</p>
+  <div class="o-texte">
+    <span class="s-kicker" data-a="fondu" style="--t:.3s">420-4D4 · Serveurs Internet · module <b>04</b></span>
+    <h1><span data-a="monte" style="--t:.5s"><b class="c-cyan" style="font-weight:inherit">Y</b>AML</span><small data-a="monte" style="--t:1s"><b class="c-amber" style="font-weight:inherit">I</b>ntroduction</small></h1>
+    <p data-a="monte" style="--t:1.7s">Décrire des données, lisiblement : le format de Docker Compose et de Kubernetes.</p>
+  </div>
+  <svg class="o-dessin flotte" viewBox="0 0 600 520" aria-hidden="true">
+    <ellipse class="ombre" cx="300" cy="492" rx="210" ry="14" data-a="fondu" style="--t:2.2s"/>
+    <g data-a="zoom" style="--t:2.2s; transform-origin: 300px 250px">
+      <rect class="feuille" x="90" y="24" width="420" height="440" rx="24"/>
+      <text x="476" y="74">.yml</text>
+    </g>
+    <path class="barre k-violet" pathLength="1" data-a="trace" style="--t:2.8s; --d:.4s" d="M140 66h18M176 66h18M212 66h18"/>
+    <g>
+      <path class="barre k-cyan" pathLength="1" data-a="trace" style="--t:3.2s; --d:.4s" d="M140 134h96"/>
+      <g class="pt" data-a="fondu" style="--t:3.5s"><circle cx="262" cy="126" r="4.5"/><circle cx="262" cy="142" r="4.5"/></g>
+      <path class="barre k-amber" pathLength="1" data-a="trace" style="--t:3.6s; --d:.4s" d="M292 134h150"/>
+    </g>
+    <g>
+      <path class="barre k-cyan" pathLength="1" data-a="trace" style="--t:4.1s; --d:.4s" d="M140 200h126"/>
+      <g class="pt" data-a="fondu" style="--t:4.4s"><circle cx="292" cy="192" r="4.5"/><circle cx="292" cy="208" r="4.5"/></g>
+    </g>
+    <path class="retrait" data-a="fondu" style="--t:4.6s" d="M148 232v108"/>
+    <g>
+      <path class="barre k-violet" pathLength="1" data-a="trace" style="--t:4.7s; --d:.3s" d="M190 266h20"/>
+      <path class="barre k-amber" pathLength="1" data-a="trace" style="--t:4.9s; --d:.4s" d="M240 266h132"/>
+      <path class="barre k-violet" pathLength="1" data-a="trace" style="--t:5.3s; --d:.3s" d="M190 332h20"/>
+      <path class="barre k-amber" pathLength="1" data-a="trace" style="--t:5.5s; --d:.4s" d="M240 332h176"/>
+    </g>
+    <g>
+      <path class="barre k-cyan" pathLength="1" data-a="trace" style="--t:6s; --d:.4s" d="M140 398h74"/>
+      <g class="pt" data-a="fondu" style="--t:6.3s"><circle cx="240" cy="390" r="4.5"/><circle cx="240" cy="406" r="4.5"/></g>
+      <path class="barre k-amber" pathLength="1" data-a="trace" style="--t:6.4s; --d:.4s" d="M270 398h110"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 2. Les mêmes données que JSON -->
+<section class="scene" data-titre="Les mêmes données que JSON" data-duree="21">
+  <p class="narration">YAML décrit les mêmes données que JSON : des valeurs, des listes, des structures. Mais sans accolades, et presque sans guillemets : c'est la mise en page qui donne la structure. Résultat : un fichier plus court, plus facile à lire. Et un document YAML se convertit en JSON, et inversement.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le principe</span>
+    <h2 data-a="monte" style="--t:.3s">Les mêmes données que JSON</h2>
+  </header>
+  <div class="s2">
+    <div class="editeur k-cyan" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>livre.yml</span><b class="compte k-green" data-a="zoom" style="--t:12.2s">6 lignes</b></div>
+      <div class="code">
+        <div class="l"><span data-a="tape" style="--t:1s; --d:.5s"><span class="c">titre</span>: <span class="v">L'Origine des espèces</span></span></div>
+        <div class="l"><span data-a="tape" style="--t:1.3s; --d:.5s"><span class="c">auteur</span>: <span class="v">Charles Darwin</span></span></div>
+        <div class="l"><span data-a="tape" style="--t:1.6s; --d:.4s"><span class="c">page</span>: <span class="v">502</span></span></div>
+        <div class="l"><span data-a="tape" style="--t:1.9s; --d:.4s"><span class="c">genres</span>:</span><b class="badge k-cyan" data-a="zoom" style="--t:9.4s">le retrait donne le niveau</b></div>
+        <div class="l"><span data-a="tape" style="--t:2.2s; --d:.4s"><i class="ind" data-a="allume" style="--t:9s"></i><span class="t">-</span> <span class="v">Traité</span></span></div>
+        <div class="l"><span data-a="tape" style="--t:2.5s; --d:.5s"><i class="ind" data-a="allume" style="--t:9.2s"></i><span class="t">-</span> <span class="v">Publication scientifique</span></span></div>
+      </div>
+    </div>
+    <div class="lien k-neutre">
+      <svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:15.6s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:16.1s" d="M100 4l13 10-13 10"/></svg>
+      <code data-a="fondu" style="--t:15.6s">conversion</code>
+      <svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:17.4s; --d:.6s" d="M116 14H8"/><path data-a="fondu" style="--t:17.9s" d="M20 4L7 14l13 10"/></svg>
+    </div>
+    <div class="editeur json k-amber" data-a="monte" style="--t:2.6s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>livre.json</span><b class="compte k-neutre" data-a="zoom" style="--t:12.6s">9 lignes</b></div>
+      <div class="code">
+        <div class="l"><span><span class="acc">{</span></span></div>
+        <div class="l"><span>  <span class="q c">titre</span>: <span class="q v">L'Origine des espèces</span>,</span></div>
+        <div class="l"><span>  <span class="q c">auteur</span>: <span class="q v">Charles Darwin</span>,</span></div>
+        <div class="l"><span>  <span class="q c">page</span>: <span class="v">502</span>,</span></div>
+        <div class="l"><span>  <span class="q c">genres</span>: <span class="acc">[</span></span></div>
+        <div class="l"><span>    <span class="q v">Traité</span>,</span></div>
+        <div class="l"><span>    <span class="q v">Publication scientifique</span></span></div>
+        <div class="l"><span>  <span class="acc">]</span></span></div>
+        <div class="l"><span><span class="acc">}</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Une clé, deux-points, une valeur -->
+<section class="scene" data-titre="Clés, valeurs et commentaires" data-duree="16">
+  <p class="narration">Tout part d'une paire : une clé, deux-points, un espace, puis la valeur. Un dièse ouvre un commentaire, ignoré jusqu'à la fin de la ligne. Et trois tirets marquent le début du contenu du document.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">la brique de base</span>
+    <h2 data-a="monte" style="--t:.3s">Une clé, deux-points, une valeur</h2>
+  </header>
+  <div class="anatomie panneau k-cyan" data-a="monte" style="--t:.7s">
+    <div class="paire">
+      <div class="morceau k-cyan" data-a="monte" style="--t:1.6s"><code>titre</code><small>la clé</small></div>
+      <div class="morceau k-violet" data-a="monte" style="--t:2.4s"><code>:</code><small>deux-points</small></div>
+      <div class="morceau k-neutre" data-a="monte" style="--t:3.2s"><i class="vide"></i><small>un espace</small></div>
+      <div class="morceau k-amber" data-a="monte" style="--t:4.1s"><code>L'Origine des espèces</code><small>la valeur</small></div>
+    </div>
+  </div>
+  <div class="s3-bas">
+    <div class="editeur k-cyan" data-a="monte" style="--t:5.2s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>livre.yml</span></div>
+      <div class="code">
+        <div class="l"><span class="r" data-a="tape" style="--t:5.7s; --d:.9s"># Un commentaire, sur sa propre ligne</span></div>
+        <div class="l k-violet" data-a="surligne" style="--t:10.5s"><span class="t" data-a="fondu" style="--t:10.3s">---</span></div>
+        <div class="l"><span><span class="c">titre</span>: <span class="v">L'Origine des espèces</span>  <span class="r" data-a="tape" style="--t:7.6s; --d:.7s"># ou en fin de ligne</span></span></div>
+      </div>
+    </div>
+    <div class="regles">
+      <div class="regle k-neutre" data-a="droite" style="--t:5.8s"><code class="puce">#</code><div><strong>Un commentaire</strong><small>ignoré jusqu'à la fin de la ligne</small></div></div>
+      <div class="regle k-violet" data-a="droite" style="--t:10.4s"><code class="puce">---</code><div><strong>Le début du contenu</strong><small>après les directives, s'il y en a</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Les scalaires -->
+<section class="scene" data-titre="Les scalaires" data-duree="18">
+  <p class="narration">Une valeur simple s'appelle un scalaire. YAML en devine le type : une chaîne de caractères, avec ou sans guillemets, un nombre entier ou à virgule, un booléen, une date. Et une clé laissée sans valeur vaut null.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">les valeurs simples</span>
+    <h2 data-a="monte" style="--t:.3s">Les scalaires : une valeur, un type</h2>
+  </header>
+  <div class="s4">
+    <div class="editeur k-amber" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>scalaires.yml</span></div>
+      <div class="code">
+        <div class="l"><span data-a="fondu" style="--t:1s"><span class="c">titre</span>: <span class="v">L'Origine des espèces</span></span><b class="badge k-amber" data-a="zoom" style="--t:4.6s">chaîne</b></div>
+        <div class="l"><span data-a="fondu" style="--t:1.15s"><span class="c">sous-titre</span>: <span class="v">"Au moyen de la sélection naturelle"</span></span><b class="badge k-amber" data-a="zoom" style="--t:6s">chaîne</b></div>
+        <div class="l"><span data-a="fondu" style="--t:1.3s"><span class="c">age</span>: <span class="v">33</span></span><b class="badge k-amber" data-a="zoom" style="--t:7.8s">entier</b></div>
+        <div class="l"><span data-a="fondu" style="--t:1.45s"><span class="c">PI</span>: <span class="v">3.14159265</span></span><b class="badge k-amber" data-a="zoom" style="--t:8.8s">nombre à virgule</b></div>
+        <div class="l"><span data-a="fondu" style="--t:1.6s"><span class="c">population</span>: <span class="v">7.7947e+9</span></span><b class="badge k-amber" data-a="zoom" style="--t:9.4s">notation scientifique</b></div>
+        <div class="l"><span data-a="fondu" style="--t:1.75s"><span class="c">important</span>: <span class="v">false</span></span><b class="badge k-amber" data-a="zoom" style="--t:10.2s">booléen</b></div>
+        <div class="l"><span data-a="fondu" style="--t:1.9s"><span class="c">date</span>: <span class="v">2022-02-22</span></span><b class="badge k-amber" data-a="zoom" style="--t:11s">date</b></div>
+        <div class="l"><span data-a="fondu" style="--t:2.05s"><span class="c">valeur-null</span>:</span><b class="badge k-neutre" data-a="zoom" style="--t:12.6s">null</b></div>
+      </div>
+    </div>
+    <div class="regles">
+      <div class="regle k-amber" data-a="droite" style="--t:2.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Le type se devine</strong><small>à la façon d'écrire la valeur, sans rien déclarer</small></div></div>
+      <div class="regle k-amber" data-a="droite" style="--t:6s"><code class="puce">" "</code><div><strong>Guillemets facultatifs</strong><small>une chaîne s'écrit avec ou sans</small></div></div>
+      <div class="regle k-neutre" data-a="droite" style="--t:12.6s"><code class="puce">null</code><div><strong>Une clé sans valeur</strong><small>ou le mot null, en toutes lettres</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Une chaîne sur plusieurs lignes -->
+<section class="scene" data-titre="Une chaîne sur plusieurs lignes" data-duree="17">
+  <p class="narration">Pour un texte de plusieurs lignes, deux symboles. La barre verticale conserve les sauts de ligne, tels quels. Le chevron, lui, replie le tout en une seule ligne, terminée par un seul saut de ligne.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">les textes longs</span>
+    <h2 data-a="monte" style="--t:.3s">Une chaîne sur plusieurs lignes</h2>
+  </header>
+  <div class="s5">
+    <div class="rang k-violet">
+      <div class="editeur mini k-violet" data-a="monte" style="--t:.8s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>la barre verticale</span></div>
+        <div class="code">
+          <div class="l"><span><span class="c">especes</span>: <mark class="k-violet t" data-a="surligne" style="--t:3.4s">|</mark></span></div>
+          <div class="l"><span class="v">  mammifère</span></div>
+          <div class="l"><span class="v">  oiseau</span></div>
+          <div class="l"><span class="v">  reptile</span></div>
+        </div>
+      </div>
+      <div class="lien"><svg viewBox="0 0 84 28"><path pathLength="1" data-a="trace" style="--t:4.4s; --d:.5s" d="M4 14h72"/><path data-a="fondu" style="--t:4.8s" d="M66 5l11 9-11 9"/></svg></div>
+      <div class="rendu">
+        <p class="titre" data-a="droite" style="--t:2.4s"><code class="puce">|</code>Les sauts de ligne sont conservés</p>
+        <div class="texte" data-a="fondu" style="--t:4.8s">mammifère<mark class="k-violet" data-a="surligne" style="--t:5.6s">\n</mark>
+oiseau<mark class="k-violet" data-a="surligne" style="--t:5.9s">\n</mark>
+reptile<mark class="k-violet" data-a="surligne" style="--t:6.2s">\n</mark></div>
+      </div>
+    </div>
+    <div class="rang k-violet">
+      <div class="editeur mini k-violet" data-a="monte" style="--t:1.2s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>le chevron</span></div>
+        <div class="code">
+          <div class="l"><span><span class="c">commentaires</span>: <mark class="k-violet t" data-a="surligne" style="--t:7.4s">&gt;</mark></span></div>
+          <div class="l"><span class="v">  Late afternoon is best.</span></div>
+          <div class="l"><span class="v">  Backup contact is Nancy</span></div>
+          <div class="l"><span class="v">  Billsmer @ 338-4338.</span></div>
+        </div>
+      </div>
+      <div class="lien"><svg viewBox="0 0 84 28"><path pathLength="1" data-a="trace" style="--t:8.4s; --d:.5s" d="M4 14h72"/><path data-a="fondu" style="--t:8.8s" d="M66 5l11 9-11 9"/></svg></div>
+      <div class="rendu">
+        <p class="titre" data-a="droite" style="--t:2.8s"><code class="puce">&gt;</code>Tout est replié en une seule ligne</p>
+        <div class="texte" data-a="fondu" style="--t:8.8s">Late afternoon is best. Backup contact is Nancy Billsmer @ 338-4338.<mark class="k-violet" data-a="surligne" style="--t:11.6s">\n</mark></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Listes et structures -->
+<section class="scene" data-titre="Listes et structures" data-duree="17">
+  <p class="narration">Une liste : un tiret par élément. Elle peut aussi s'écrire sur une ligne, entre crochets. Une structure regroupe des paires sous une même clé. Et tout s'imbrique : ici, la structure contient elle-même une liste.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">regrouper les valeurs</span>
+    <h2 data-a="monte" style="--t:.3s">Listes et structures</h2>
+  </header>
+  <div class="s6">
+    <div class="volet">
+      <div class="editeur k-violet" data-a="monte" style="--t:.7s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>une liste</span></div>
+        <div class="code">
+          <div class="l"><span data-a="tape" style="--t:1s; --d:.4s"><span class="c">mammifères</span>:</span></div>
+          <div class="l"><span data-a="tape" style="--t:1.4s; --d:.3s">  <span class="t">-</span> <span class="v">chat</span></span></div>
+          <div class="l"><span data-a="tape" style="--t:1.8s; --d:.3s">  <span class="t">-</span> <span class="v">chien</span></span></div>
+          <div class="l"><span data-a="tape" style="--t:2.2s; --d:.3s">  <span class="t">-</span> <span class="v">souris</span></span></div>
+          <div class="l">&nbsp;</div>
+          <div class="l"><span data-a="tape" style="--t:3.4s; --d:.9s"><span class="c">poissons</span>: <mark class="k-violet t" data-a="surligne" style="--t:5s">[</mark> <span class="v">ange</span>, <span class="v">truite</span>, <span class="v">saumon</span> <mark class="k-violet t" data-a="surligne" style="--t:5s">]</mark></span></div>
+        </div>
+      </div>
+      <p class="legendes">
+        <span class="k-violet" data-a="monte" style="--t:1.6s"><code class="puce">-</code>un tiret par élément</span>
+        <span class="k-violet" data-a="monte" style="--t:5s"><code class="puce">[ ]</code>ou sur une seule ligne</span>
+      </p>
+    </div>
+    <div class="volet">
+      <div class="editeur k-cyan" data-a="monte" style="--t:6.2s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>une structure</span></div>
+        <div class="code">
+          <div class="l"><span data-a="tape" style="--t:6.6s; --d:.5s"><span class="c">Origine-des-espèces</span>:</span></div>
+          <div class="l"><span data-a="tape" style="--t:7.1s; --d:.4s">  <span class="c">auteur</span>: <span class="v">Charles Darwin</span></span></div>
+          <div class="l"><span data-a="tape" style="--t:7.5s; --d:.4s">  <span class="c">date</span>: <span class="v">1859-11-24</span></span></div>
+          <div class="l"><span data-a="tape" style="--t:7.9s; --d:.3s">  <span class="c">page</span>: <span class="v">502</span></span></div>
+          <div class="l k-violet" data-a="surligne" style="--t:11.6s"><span data-a="tape" style="--t:8.3s; --d:.3s">  <span class="c">genres</span>:</span></div>
+          <div class="l k-violet" data-a="surligne" style="--t:11.6s"><span data-a="tape" style="--t:8.6s; --d:.3s">    <span class="t">-</span> <span class="v">Traité</span></span></div>
+          <div class="l k-violet" data-a="surligne" style="--t:11.6s"><span data-a="tape" style="--t:8.9s; --d:.4s">    <span class="t">-</span> <span class="v">Publication scientifique</span></span></div>
+        </div>
+      </div>
+      <p class="legendes">
+        <span class="k-cyan" data-a="monte" style="--t:8.2s"><code class="puce">clé:</code>des paires sous une clé</span>
+        <span class="k-violet" data-a="monte" style="--t:11.6s"><code class="puce">-</code>et une liste à l'intérieur</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. L'indentation fait la structure -->
+<section class="scene" data-titre="L'indentation fait la structure" data-duree="16">
+  <p class="narration">Attention : en YAML, l'indentation n'est pas décorative, elle fait la structure. On indente avec des espaces, et tous les éléments d'une même liste s'alignent. Un seul élément décalé, et le document devient invalide.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">la règle d'or</span>
+    <h2 data-a="monte" style="--t:.3s">L'indentation fait la structure</h2>
+  </header>
+  <div class="s7">
+    <div>
+      <div class="editeur k-cyan" data-a="monte" style="--t:.7s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>livre.yml</span></div>
+        <div class="code">
+          <div class="l"><span><span class="c">Origine-des-espèces</span>:</span><b class="badge k-neutre" data-a="zoom" style="--t:1.6s">niveau 0</b></div>
+          <div class="l"><span><span class="esp" data-teinte style="--t:5s">··</span><span class="c">auteur</span>: <span class="v">Charles Darwin</span></span><b class="badge k-cyan" data-a="zoom" style="--t:2.4s">niveau 1</b></div>
+          <div class="l"><span><span class="esp" data-teinte style="--t:5s">··</span><span class="c">genres</span>:</span><b class="badge k-cyan" data-a="zoom" style="--t:2.6s">niveau 1</b></div>
+          <div class="l"><span class="k-violet"><i class="guide" data-a="fondu" style="--t:7.2s; --col:4; --n:2"></i><span class="esp k-cyan" data-teinte style="--t:5.2s">····</span><span class="t">-</span> <span class="v">Traité</span></span><b class="badge k-violet" data-a="zoom" style="--t:3.4s">niveau 2</b></div>
+          <div class="l"><span><span class="esp" data-teinte style="--t:5.2s">····</span><span class="t">-</span> <span class="v">Publication scientifique</span></span><b class="badge k-violet" data-a="zoom" style="--t:3.6s">niveau 2</b></div>
+        </div>
+      </div>
+      <p class="verdict k-red" data-a="zoom" style="--t:12.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>Un seul élément décalé : document invalide.</p>
+    </div>
+    <div>
+      <div class="regles">
+        <div class="regle k-cyan" data-a="droite" style="--t:5s"><code class="puce">··</code><div><strong>Des espaces</strong><small>au moins un de plus par niveau</small></div></div>
+        <div class="regle k-violet" data-a="droite" style="--t:7.2s"><code class="puce">- -</code><div><strong>Une liste, un seul retrait</strong><small>tous ses éléments s'alignent</small></div></div>
+      </div>
+      <div class="fautes">
+        <div class="editeur mini k-red" data-a="monte" style="--t:10.2s">
+          <div class="fen-barre"><i></i><i></i><i></i><span>invalide</span></div>
+          <div class="code">
+            <div class="l"><span><span class="c">mammifères</span>:</span></div>
+            <div class="l"><span class="k-neutre"><i class="guide"></i><span class="esp">·</span><span class="t">-</span> <span class="v">chat</span></span></div>
+            <div class="l k-red" data-a="surligne" style="--t:11s"><span><span class="t">-</span> <span class="v">chien</span></span><b class="badge k-red" data-a="zoom" style="--t:11s">← décalé</b></div>
+            <div class="l"><span><span class="esp">·</span><span class="t">-</span> <span class="v">souris</span></span></div>
+          </div>
+        </div>
+        <div class="editeur mini k-red" data-a="monte" style="--t:10.8s">
+          <div class="fen-barre"><i></i><i></i><i></i><span>invalide</span></div>
+          <div class="code">
+            <div class="l"><span><span class="c">mammifères</span>:</span></div>
+            <div class="l"><span class="k-neutre"><i class="guide"></i><span class="esp">·</span><span class="t">-</span> <span class="v">chat</span></span></div>
+            <div class="l k-red" data-a="surligne" style="--t:11.6s"><span><span class="esp">··</span><span class="t">-</span> <span class="v">chien</span></span><b class="badge k-red" data-a="zoom" style="--t:11.6s">décalé →</b></div>
+            <div class="l"><span><span class="esp">·</span><span class="t">-</span> <span class="v">souris</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Des nœuds réutilisables -->
+<section class="scene" data-titre="Des nœuds réutilisables" data-duree="18">
+  <p class="narration">Dernier outil : les nœuds réutilisables. L'esperluette pose une ancre sur un bloc et lui donne un nom. Plus loin, l'astérisque rappelle ce bloc, sans le recopier. Une seule définition, à réutiliser autant de fois qu'il le faut.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">ne pas se répéter</span>
+    <h2 data-a="monte" style="--t:.3s">Des nœuds réutilisables</h2>
+  </header>
+  <div class="s8">
+    <div class="editeur k-green" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>livres.yml</span></div>
+      <div class="code">
+        <div class="l k-green" data-a="surligne" style="--t:4.8s"><span><span class="c">auteur</span>: <mark class="k-green a" data-a="surligne" style="--t:2.8s">&amp;cDarwin</mark></span><b class="badge k-green" data-a="zoom" style="--t:3s">l'ancre</b></div>
+        <div class="l k-green" data-a="surligne" style="--t:4.8s"><span>  <span class="c">prenom</span>: <span class="v">Charles</span></span></div>
+        <div class="l k-green" data-a="surligne" style="--t:4.8s"><span>  <span class="c">nom</span>: <span class="v">Darwin</span></span></div>
+        <div class="l">&nbsp;</div>
+        <div class="l"><span><span class="c">Le-voyage-du-Beagle</span>:</span></div>
+        <div class="l"><span>  <span class="c">auteur</span>: <mark class="k-green a" data-a="surligne" style="--t:7.6s">*cDarwin</mark></span><b class="badge k-green" data-a="zoom" style="--t:7.8s">l'alias</b></div>
+        <div class="l"><span>  <span class="c">date</span>: <span class="v">1839-05-25</span></span></div>
+        <div class="l"><span>  <span class="c">page</span>: <span class="v">350</span></span></div>
+      </div>
+    </div>
+    <div class="lien k-green">
+      <code data-a="fondu" style="--t:8.8s">équivaut à</code>
+      <svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:8.8s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:9.3s" d="M100 4l13 10-13 10"/></svg>
+    </div>
+    <div class="editeur k-green" data-a="droite" style="--t:9.4s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>ce que lit le programme</span></div>
+      <div class="code">
+        <div class="l"><span><span class="c">Le-voyage-du-Beagle</span>:</span></div>
+        <div class="l"><span>  <span class="c">auteur</span>:</span></div>
+        <div class="l k-green" data-a="surligne" style="--t:10.2s"><span>    <span class="c">prenom</span>: <span class="v">Charles</span></span></div>
+        <div class="l k-green" data-a="surligne" style="--t:10.2s"><span>    <span class="c">nom</span>: <span class="v">Darwin</span></span></div>
+        <div class="l"><span>  <span class="c">date</span>: <span class="v">1839-05-25</span></span></div>
+        <div class="l"><span>  <span class="c">page</span>: <span class="v">350</span></span></div>
+      </div>
+    </div>
+  </div>
+  <p class="legendes s8-bas">
+    <span class="k-green" data-a="monte" style="--t:3s"><code class="puce">&amp;nom</code>pose une ancre sur un bloc</span>
+    <span class="k-green" data-a="monte" style="--t:7.8s"><code class="puce">*nom</code>rappelle ce bloc</span>
+    <span class="k-green" data-a="monte" style="--t:11.4s"><code class="puce">&lt;&lt;: *nom</code>fusionne un bloc dans un autre</span>
+  </p>
+</section>
+
+<!-- 9. À retenir -->
+<section class="scene" data-titre="À retenir" data-duree="21">
+  <p class="narration">À retenir. YAML décrit des données, comme JSON, en plus lisible. Des paires clé-valeur, des listes à tirets, des structures imbriquées. L'indentation fait la structure : des espaces, bien alignés. Et une ancre évite de se répéter. Les exemples et le quiz sont dans le document 4.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">en résumé</span>
+    <h2 data-a="monte" style="--t:.3s">À retenir</h2>
+  </header>
+  <div class="s-bilan">
+    <ul class="retenir">
+      <li class="k-cyan" data-a="gauche" style="--t:1.2s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:1.6s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>YAML : des données, comme JSON</strong><small>en plus court et en plus lisible</small></div></li>
+      <li class="k-amber" data-a="gauche" style="--t:4.8s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:5.2s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Des paires, des listes, des structures</strong><small><code>clé: valeur</code>, <code>- élément</code>, et tout s'imbrique</small></div></li>
+      <li class="k-violet" data-a="gauche" style="--t:8.8s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:9.2s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>L'indentation fait la structure</strong><small>des espaces, et des éléments bien alignés</small></div></li>
+      <li class="k-green" data-a="gauche" style="--t:12s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:12.4s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Une ancre évite de se répéter</strong><small><code>&amp;nom</code> pour la poser, <code>*nom</code> pour la rappeler</small></div></li>
+    </ul>
+    <div class="fiche" data-a="zoom" style="--t:14.6s">
+      <div class="vignette"><b>04</b><svg class="ico"><use href="#i-yaml"/></svg></div>
+      <div class="info"><strong>YAML – Introduction</strong><small>Le document complet : exemples, équivalents JSON et quiz de compréhension</small></div>
+    </div>
+  </div>
+</section>

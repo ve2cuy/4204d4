@@ -311,8 +311,8 @@ dessin: couches
 
 `numero` (entre guillemets) est aussi le nom du dossier de la narration. `document` donne les
 boutons « Lire le document » et « Faire le quiz » (si le document a un quiz). `dessin` est le
-dessin de l'affiche de départ, le même que celui de la carte. Un titre (`module`) de plus de
-28 caractères est écrit plus petit sur l'affiche, pour ne pas passer sur le dessin.
+dessin de l'affiche de départ, le même que celui de la carte. Sur l'affiche, le titre (`module`)
+passe à la ligne avant le dessin; au-delà de 28 caractères, il est aussi écrit plus petit.
 
 ### Une scène
 

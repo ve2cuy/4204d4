@@ -55,17 +55,17 @@ Ce cours permettra à l'étudiant, à partir de l'approche DevOps, de réaliser,
 
 - ![](dessins/conteneur-vm.svg) 01 · [Conteneurs et machines virtuelles](Documentation/Docker/Intro-a-docker-et-kubernetes.md) · [Présentation](Presentations/01-Conteneurs-et-machines-virtuelles.html)
   - VM et conteneurs · Docker et Kubernetes · Podman, Buildah, Kaniko
-- ![](dessins/telechargement.svg) 02 · [Installation de Docker](Installation/Docker/Installation-de-Docker.md)
+- ![](dessins/telechargement.svg) 02 · [Installation de Docker](Installation/Docker/Installation-de-Docker.md) · [Présentation](Presentations/02-Installation-de-Docker.html)
   - Docker Desktop · Ubuntu · Vagrant · Windows et macOS
-- ![](dessins/conteneur.svg) 03 · [Introduction à Docker](Documentation/Docker/Introduction-a-Docker.md)
+- ![](dessins/conteneur.svg) 03 · [Introduction à Docker](Documentation/Docker/Introduction-a-Docker.md) · [Présentation](Presentations/03-Introduction-a-Docker.html)
   - Commandes de base : run, ps, images, exec · ports IP · logs et inspect
-- ![](dessins/yaml.svg) 04 · [YAML – Introduction](Documentation/Yaml/yaml.md)
+- ![](dessins/yaml.svg) 04 · [YAML – Introduction](Documentation/Yaml/yaml.md) · [Présentation](Presentations/04-YAML-Introduction.html)
   - Commentaires · scalaires · listes et structures · nœuds réutilisables
 - ![](dessins/livres.svg) 05 · [Référence YAML](Documentation/Yaml/yaml-reference.md)
   - Règles, types de données, collections, ancres · pièges courants
 - ![](dessins/document.svg) 06 · [Exemple d'un document YAML](Documentation/Yaml/yaml-exemple-ibm.md)
   - Un exemple complexe et sa conversion en JSON
-- ![](dessins/nuage.svg) 07 · [Docker Hub](Documentation/Docker/Docker-Hub.md)
+- ![](dessins/nuage.svg) 07 · [Docker Hub](Documentation/Docker/Docker-Hub.md) · [Présentation](Presentations/07-Docker-Hub.html)
   - Publier une image personnalisée · stockage persistant
 - ![](dessins/couches.svg) 08 · [Dockerfile – Introduction](Documentation/Docker/Dockerfile-Introduction.md) · [Présentation](Presentations/08-Dockerfile-Introduction.html)
   - FROM, RUN, COPY, ENV, WORKDIR, EXPOSE · CMD et ENTRYPOINT · cache

@@ -1,0 +1,202 @@
+# Quiz du document 1 - Conteneurs et machines virtuelles (Documentation/Docker/Intro-a-docker-et-kubernetes.md).
+# Le nom du fichier est celui du document, sans .md. Voir GUIDE.md, « Quiz de compréhension ».
+titre: Quiz de compréhension
+nombre: 10   # questions tirées au hasard dans la banque à chaque essai
+questions:
+  - question: "Quel logiciel permet à une machine virtuelle de simuler une couche matérielle complète (CPU, RAM, disques, cartes réseau)?"
+    choix: ["Le moteur de conteneurisation", "L'hyperviseur", "Le noyau de l'hôte", "Le contrôleur maître"]
+    reponse: 2
+    explication: "L'hyperviseur (VMware, Hyper-V, KVM) simule le matériel de chaque VM (section 1.1)."
+
+  - question: "Que doit inclure chaque machine virtuelle?"
+    choix:
+      - "Son propre système d'exploitation invité complet"
+      - "Seulement l'application et ses dépendances"
+      - "Le noyau de l'hôte, qu'elle partage avec les autres VM"
+      - "Un moteur de conteneurisation"
+    reponse: 1
+    explication: "Chaque VM a son OS invité complet, par exemple Windows Server ou une distribution Linux (section 1.1)."
+
+  - question: "Que contient un conteneur?"
+    choix:
+      - "Un système d'exploitation invité complet"
+      - "Un hyperviseur et le matériel qu'il simule"
+      - "Une copie du noyau de l'hôte"
+      - "L'application et ses dépendances"
+    reponse: 4
+    explication: "Le conteneur ne contient que l'application et ses dépendances; le noyau est celui de l'hôte, partagé (section 1.2)."
+
+  - question: "Un conteneur partage le noyau du système d'exploitation de l'hôte."
+    type: vf
+    reponse: vrai
+    explication: "C'est ce qui le rend léger : il ne lance pas d'OS complet (section 1.2)."
+
+  - question: "Sous Linux, quelles fonctionnalités du noyau assurent l'isolation des conteneurs?"
+    choix: ["Hyper-V et KVM", "cgroups et namespaces", "CRI et OCI", "containerd et CRI-O"]
+    reponse: 2
+    explication: "L'isolation repose sur les cgroups et les namespaces du noyau (section 1.2)."
+
+  - question: "À quel niveau l'isolation d'un conteneur est-elle assurée?"
+    choix: ["Au niveau du matériel", "Au niveau du cluster", "Au niveau du processus", "Au niveau de l'hyperviseur"]
+    reponse: 3
+    explication: "Au niveau du processus, par des fonctionnalités du noyau; celle d'une VM est assurée au niveau du matériel (sections 1.1 et 1.2)."
+
+  - question: "L'isolation d'un conteneur est plus complète que celle d'une machine virtuelle."
+    type: vf
+    reponse: faux
+    explication: "L'isolation d'un conteneur est forte, mais moins complète que celle d'une VM (sections 1.2 et 2)."
+
+  - question: "Une machine virtuelle démarre plus vite qu'un conteneur."
+    type: vf
+    reponse: faux
+    explication: "Une VM doit lancer un OS complet (minutes); un conteneur démarre en quelques secondes (sections 1 et 2)."
+
+  - question: "Selon le tableau comparatif, quel est l'ordre de grandeur de la taille d'une VM et d'un conteneur?"
+    choix:
+      - "VM : plusieurs Go; conteneur : quelques Mo"
+      - "VM : quelques Mo; conteneur : plusieurs Go"
+      - "Les deux : quelques Mo"
+      - "Les deux : plusieurs Go"
+    reponse: 1
+    explication: "La VM est lourde (plusieurs Go), le conteneur léger (quelques Mo) (section 2)."
+
+  - question: "Dans quel cas une machine virtuelle est-elle le bon choix, selon le document?"
+    choix:
+      - "Pour déployer rapidement des microservices"
+      - "Pour exécuter un OS différent de celui de l'hôte, par exemple Windows sur un hôte Linux"
+      - "Pour placer le plus d'applications possible sur un même serveur"
+      - "Pour démarrer une application en quelques secondes"
+    reponse: 2
+    explication: "Les VM servent aux services qui demandent un OS différent ou une isolation maximale (sections 2 et 3)."
+
+  - question: "Dans la conclusion, que veut dire la « densité » supérieure des conteneurs?"
+    choix:
+      - "Plus de mémoire pour chaque application"
+      - "Plus de couches dans chaque image"
+      - "Plus d'applications sur le même serveur"
+      - "Plus de nœuds dans chaque cluster"
+    reponse: 3
+    explication: "Densité : plus d'applications sur le même serveur (section 3)."
+
+  - question: "Les conteneurs sont la solution préférée pour le développement moderne et les microservices."
+    type: vf
+    reponse: vrai
+    explication: "Pour leur portabilité et leur densité, bien supérieures à celles des VM (section 3)."
+
+  - question: "Quelle analogie le document utilise-t-il pour décrire un conteneur?"
+    choix:
+      - "Une boîte d'expédition standardisée"
+      - "Un chef d'orchestre"
+      - "Un entrepôt de marchandises"
+      - "Un ordinateur dans un ordinateur"
+    reponse: 1
+    explication: "Peu importe le contenu, la boîte est gérée de la même manière par la chaîne logistique, c'est-à-dire les serveurs (section 4.1)."
+
+  - question: "Quel problème bien connu la portabilité des conteneurs fait-elle disparaître?"
+    choix:
+      - "« Le serveur manque de mémoire »"
+      - "« Le réseau est trop lent »"
+      - "« L'image est trop lourde »"
+      - "« Ça fonctionne sur ma machine! »"
+    reponse: 4
+    explication: "Le logiciel fonctionne de la même manière partout (section 4.2)."
+
+  - question: "Docker est le seul outil qui permet de créer et de gérer des conteneurs."
+    type: vf
+    reponse: faux
+    explication: "Docker est l'outil le plus populaire, mais d'autres solutions existent, par exemple Podman (section 4.3)."
+
+  - question: "Qu'est-ce que Kubernetes?"
+    choix:
+      - "Un hyperviseur pour machines virtuelles Linux"
+      - "Une plateforme open source qui automatise le déploiement, la mise à l'échelle et la gestion des applications conteneurisées"
+      - "Un outil de construction d'images sans daemon"
+      - "Un format d'image de conteneur"
+    reponse: 2
+    explication: "Section 5.1."
+
+  - question: "Que garantit la gestion des déploiements de Kubernetes?"
+    choix:
+      - "Que l'application maintient l'état désiré, par exemple toujours 5 copies en cours d'exécution"
+      - "Que chaque conteneur reçoit son propre noyau"
+      - "Que les images sont construites sans privilèges root"
+      - "Que chaque nœud n'exécute qu'un seul conteneur"
+    reponse: 1
+    explication: "Kubernetes maintient l'état désiré (section 5.2)."
+
+  - question: "Quelle fonction de Kubernetes détecte un conteneur défaillant et le remplace immédiatement?"
+    choix:
+      - "L'équilibrage de charge (load balancing)"
+      - "La découverte de service"
+      - "L'autoréparation (self-healing)"
+      - "La mise à l'échelle automatique (scaling)"
+    reponse: 3
+    explication: "Section 5.2."
+
+  - question: "La mise à l'échelle automatique de Kubernetes ajoute des instances de conteneurs quand la charge augmente, mais n'en supprime jamais."
+    type: vf
+    reponse: faux
+    explication: "Elle ajoute ou supprime des instances selon la charge (section 5.2)."
+
+  - question: "Quelle est la plus petite unité de déploiement de Kubernetes?"
+    choix: ["Le conteneur", "Le nœud", "Le cluster", "Le pod"]
+    reponse: 4
+    explication: "Le pod, qui regroupe un ou plusieurs conteneurs (section 5.3)."
+
+  - question: "Dans Kubernetes, un pod peut regrouper plusieurs conteneurs."
+    type: vf
+    reponse: vrai
+    explication: "Un pod regroupe un ou plusieurs conteneurs (section 5.3)."
+
+  - question: "Quel composant est le « cerveau » de Kubernetes, responsable de la prise de décision et de la surveillance?"
+    choix: ["Le pod", "Le contrôleur maître (Control Plane)", "Le nœud (Node)", "Le cluster"]
+    reponse: 2
+    explication: "Section 5.3."
+
+  - question: "Un nœud (Node) Kubernetes peut être une machine physique ou une machine virtuelle."
+    type: vf
+    reponse: vrai
+    explication: "Le nœud est la machine, physique ou virtuelle, sur laquelle les conteneurs s'exécutent (section 5.3)."
+
+  - question: "Dans le duo Docker et Kubernetes, c'est Kubernetes qui crée le paquet applicatif et Docker qui gère des milliers de paquets sur de multiples serveurs."
+    type: vf
+    reponse: faux
+    explication: "C'est l'inverse : le conteneur (Docker) crée le paquet, Kubernetes en gère des milliers, 24/7 (section 6)."
+
+  - question: "Que signifie le sigle OCI?"
+    choix:
+      - "Open Cloud Infrastructure"
+      - "Official Container Image"
+      - "Orchestrated Container Interface"
+      - "Open Container Initiative"
+    reponse: 4
+    explication: "Les alternatives à Docker se conforment aux spécifications de l'Open Container Initiative (section 7)."
+
+  - question: "Quel est le runtime par défaut de Kubernetes depuis la version 1.24?"
+    choix: ["Docker", "CRI-O", "containerd", "Podman"]
+    reponse: 3
+    explication: "containerd, développé d'abord par Docker, puis géré par la CNCF (section 7.1)."
+
+  - question: "Quelle est la caractéristique principale de Podman?"
+    choix:
+      - "Une architecture sans daemon (daemonless)"
+      - "Il ne fonctionne que dans un cluster Kubernetes"
+      - "Il exige les privilèges root"
+      - "Il a son propre format d'image, incompatible avec Docker"
+    reponse: 1
+    explication: "Podman fonctionne sans daemon, peut s'exécuter en non-root et utilise les mêmes images que Docker (section 7.2.1)."
+
+  - question: "Podman peut exécuter des conteneurs en tant qu'utilisateur non-root."
+    type: vf
+    reponse: vrai
+    explication: "C'est un de ses atouts pour la sécurité (section 7.2.1)."
+
+  - question: "Quel outil est conçu pour construire des images dans les environnements CI/CD, à l'intérieur d'un conteneur ou d'un cluster Kubernetes?"
+    choix: ["Buildah", "CRI-O", "containerd", "Kaniko"]
+    reponse: 4
+    explication: "Kaniko ne demande pas d'accès root sur l'hôte ou le nœud, ce qui convient aux pipelines (section 7.2.3)."
+
+  - question: "Selon la synthèse de l'écosystème, quels outils sont recommandés dans un environnement Kubernetes?"
+    choix: ["Docker ou Podman", "Buildah ou Kaniko", "containerd ou CRI-O", "VMware ou Hyper-V"]
+    reponse: 3
+    explication: "containerd ou CRI-O, pour la légèreté, la performance et la conformité aux standards de Kubernetes (section 7.3)."

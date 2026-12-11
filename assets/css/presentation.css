@@ -55,9 +55,10 @@
 }
 .p-affiche > :not(.p-affiche-dessin) { position: relative; }
 .p-affiche-titre { max-width: 1200px; font: 700 104px/1.02 var(--display); letter-spacing: -.03em; text-wrap: balance; }
-/* Titre de plus de 28 caractères : plus petit, pour ne pas passer sur le dessin */
+/* Sur l'affiche, le titre passe à la ligne avant le dessin; au-delà de 28 caractères, il est aussi plus petit */
+.p-affiche .p-affiche-titre { max-width: 960px; }
 .p-affiche .p-affiche-titre.long { max-width: 900px; font-size: 84px; line-height: 1.05; }
-.p-affiche-desc { max-width: 980px; font-size: 32px; line-height: 1.45; color: var(--muted); }
+.p-affiche-desc { max-width: 900px; font-size: 32px; line-height: 1.45; color: var(--muted); }
 .p-lancer {
   margin-top: 18px; display: inline-flex; align-items: center; gap: 22px; padding: 18px 34px 18px 20px; border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--cyan) 60%, var(--line)); background: color-mix(in srgb, var(--cyan) 12%, var(--panel));
@@ -84,11 +85,11 @@
 /* Sous-titres : par-dessus le bas du cadre (sous le cadre sur un écran étroit) */
 .p-soustitres {
   position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 9; display: flex; align-items: flex-end; justify-content: center;
-  padding: 0 6% 3.2%; pointer-events: none; container-type: inline-size;
+  padding: 0 6% 1.4%; pointer-events: none; container-type: inline-size;
 }
 .p-soustitres span {
   max-width: 100%; padding: .34em .8em; border-radius: .5em; text-align: center; text-wrap: balance;
-  font: 500 clamp(13px, 2.05cqw, 30px)/1.35 var(--body); color: var(--fg);
+  font: 500 clamp(11px, 2.05cqw, 30px)/1.35 var(--body); color: var(--fg);   /* proportionnel au cadre : une ligne, sous le contenu */
   background: color-mix(in srgb, var(--bg) 84%, transparent); border: 1px solid var(--line);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }

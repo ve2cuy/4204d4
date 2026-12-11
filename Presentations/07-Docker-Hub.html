@@ -1,0 +1,404 @@
+---
+layout: presentation
+title: "Présentation · 07 · Docker Hub"
+numero: "07"
+module: "Docker Hub"
+description: "Les grandes lignes du module 07 : personnaliser un conteneur, en faire une image, la publier sur Docker Hub, puis le stockage persistant."
+document: Documentation/Docker/Docker-Hub.md
+dessin: nuage
+---
+<!--
+  Présentation animée du document 07 (Documentation/Docker/Docker-Hub.md).
+  Une <section class="scene"> par scène : data-titre, data-duree (secondes, sans narration audio) et le
+  texte de la narration dans <p class="narration">. Les éléments animés portent data-a et leur départ --t.
+  Couleurs : le conteneur et le poste en cyan, l'image en ambre, Docker Hub en violet, le stockage
+  persistant en vert.
+  Voir GUIDE.md, « Présentations animées ».
+-->
+<style>
+  .terminal .suite { display: block; white-space: pre; }
+  .terminal .out.ko { color: var(--red); }
+  .terminal .out.ok { color: var(--green); }
+  .carte { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 22px 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .carte .puce { height: 44px; font-size: 22px; }
+  .carte strong { display: block; font: 600 25px/1.25 var(--display); }
+  .carte small { display: block; margin-top: 3px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+  .constats { display: flex; flex-direction: column; gap: 14px; }
+  .constat { display: flex; align-items: center; gap: 20px; padding: 16px 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .constat strong { display: block; font: 600 25px/1.25 var(--display); }
+  .constat small { display: block; margin-top: 4px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+  .essai { display: grid; grid-template-columns: 850px 1fr; gap: 40px; align-items: start; }
+  .essai .terminal { font-size: 21px; }
+  .droite { display: flex; flex-direction: column; gap: 14px; }
+
+  /* Un fureteur : la barre d'adresse et la page */
+  .fureteur { border-radius: 18px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 40px 70px -50px color-mix(in srgb, var(--c) 60%, transparent); }
+  .fureteur .fen-barre .adresse { flex: 1 1 auto; margin-left: 12px; display: flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 15px; background: var(--bg); border: 1px solid var(--line); font: 400 17px/1 var(--mono); letter-spacing: 0; color: var(--fg); }
+  .page-web { position: relative; height: 178px; }
+  .page-web .enveloppe { position: absolute; inset: 0; }
+  .page-web .vue { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 28px; }
+  .vue h3 { margin: 0; font: 700 30px/1.2 var(--display); letter-spacing: -.01em; }
+  .vue.cours h3 { color: var(--c); }
+  .vue p { margin: 0; font-size: 20px; line-height: 1.4; color: var(--muted); }
+  .vue small { font: 400 17px/1.3 var(--mono); color: var(--muted); }
+
+  /* Scène 1 : ouverture (le dessin) */
+  .o-texte h1 { font-size: 124px; white-space: nowrap; }
+  .o-texte h1 small { font-size: 62px; }
+  .o-dessin { flex: none; width: 600px; height: 520px; overflow: visible; }
+  .o-dessin .nuage { fill: color-mix(in srgb, var(--c) 12%, var(--panel)); stroke: var(--c); stroke-width: 1.1; stroke-linejoin: round; }
+  .o-dessin .boite { fill: color-mix(in srgb, var(--c) 14%, var(--panel)); stroke: var(--c); stroke-width: 3; stroke-linejoin: round; }
+  .o-dessin .fin { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; opacity: .8; }
+  .o-dessin .trait { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .o-dessin .ombre { fill: color-mix(in srgb, var(--amber) 14%, transparent); }
+  .o-dessin text { font: 500 26px var(--mono); fill: var(--c); }
+
+  /* Scène 2 : le parcours */
+  .s2 { display: flex; flex-direction: column; gap: 46px; padding-top: 10px; }
+  .s2 .noeud { width: 256px; gap: 10px; padding: 30px 14px 28px; }
+  .s2 .noeud .ico { width: 124px; height: 86px; }
+  .cinq { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .pas5 { display: flex; align-items: center; gap: 14px; min-height: 104px; padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); font: 500 22px/1.25 var(--body); }
+  .pas5 .num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); font: 500 21px var(--mono); }
+
+  /* Scène 3 : un dépôt sur Docker Hub */
+  .s3 { display: grid; grid-template-columns: 780px 1fr; gap: 40px; align-items: start; }
+  .s3 .constats { gap: 18px; }
+  .s3 .constat { padding: 20px 24px; }
+  .formulaire { display: flex; flex-direction: column; gap: 28px; padding: 32px 34px 34px; }
+  .formulaire h3 { margin: 0; display: flex; align-items: baseline; justify-content: space-between; font: 700 29px/1.2 var(--display); }
+  .formulaire h3 small { font: 400 17px var(--mono); color: var(--muted); }
+  .champs { display: grid; grid-template-columns: 1fr auto 1.15fr; gap: 12px; align-items: end; }
+  .champ b { display: block; margin-bottom: 8px; font: 500 16px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .saisie { display: flex; align-items: center; height: 66px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); font: 500 27px/1 var(--mono); }
+  .champs > i { font: 400 36px/66px var(--mono); font-style: normal; color: var(--muted); }
+  .formulaire .bas { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 20px; color: var(--muted); }
+  .formulaire .bas b { font-weight: 500; color: var(--amber); }
+  .versions { display: flex; gap: 10px; margin-top: 10px; }
+  .versions .puce { height: 40px; padding: 0 14px; font-size: 20px; }
+  .versions .puce.avenir { border-style: dashed; background: none; color: var(--muted); border-color: var(--line-2); }
+
+  /* Scène 4 : personnaliser un conteneur */
+  .dedans { position: relative; margin: 4px 0 4px 2px; padding-left: 18px; border-left: 3px solid color-mix(in srgb, var(--amber) 70%, transparent); }
+  .dedans .cmd::before { content: "# "; color: var(--amber); }
+  .dedans > em { position: absolute; right: 0; top: 2px; font: 400 16px/1.6 var(--mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
+
+  /* Scène 5 : du conteneur à l'image */
+  .s5 { display: flex; flex-direction: column; gap: 22px; }
+  .s5 .terminal { font-size: 25px; }
+  .parties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+  /* Scène 6 : publier */
+  .s6 { display: grid; grid-template-columns: 850px 1fr; gap: 40px; align-items: start; }
+  .s6 .terminal { font-size: 21px; }
+  .jeton { margin: 18px 0 0; display: flex; align-items: center; gap: 16px; font-size: 22px; line-height: 1.3; color: var(--muted); }
+  .jeton .puce { height: 44px; font-size: 21px; }
+  .lieu { padding: 22px 26px 22px; }
+  .lieu .tete { display: flex; align-items: center; gap: 18px; color: var(--c); }
+  .lieu .tete .ico { flex: none; width: 84px; height: 58px; }
+  .lieu .tete strong { display: block; font: 700 30px/1.15 var(--display); color: var(--fg); }
+  .lieu .tete small { display: block; margin-top: 4px; font: 400 19px var(--mono); color: var(--muted); }
+  .depot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; margin-top: 16px; padding: 8px 10px 8px 16px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); font: 400 20px/1 var(--mono); }
+  .depot .puce { height: 42px; padding: 0 14px; font-size: 20px; }
+  .montee { display: flex; align-items: center; justify-content: center; gap: 14px; height: 92px; color: var(--c); font: 500 23px/1 var(--mono); }
+  .montee svg { display: block; width: 40px; height: 76px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Scène 8 : le stockage persistant */
+  .s8 { display: flex; flex-direction: column; gap: 26px; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .s8 .constat { padding: 13px 20px; }
+  .s8 .terminal { font-size: 22px; }
+  .s8 .terminal .lignes { padding: 10px 26px 12px; }
+  .liaison { display: grid; grid-template-columns: 1fr 150px 1fr; gap: 16px; align-items: center; }
+  .cote { display: flex; flex-direction: column; gap: 14px; padding: 22px 26px 22px; }
+  .cote .dossier { display: flex; align-items: center; gap: 12px; font: 500 21px/1 var(--mono); color: var(--c); }
+  .cote .dossier .ico { flex: none; width: 44px; height: 30px; }
+  .cote .fichiers { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .cote .fichiers .puce { height: 44px; font-size: 21px; }
+  .cote .fichiers span.note { margin-left: auto; font-size: 20px; color: var(--muted); }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-nuage" viewBox="44 4 112 78"><path d="M70 74h62a18 18 0 0 0 2-36 26 26 0 0 0-50-6 20 20 0 0 0-14 42z"/></symbol>
+    <symbol id="i-conteneur" viewBox="46 22 108 60"><rect x="52" y="30" width="96" height="44" rx="3"/><path d="M64 36v32M76 36v32M88 36v32M100 36v32M112 36v32M124 36v32M136 36v32"/></symbol>
+    <symbol id="i-couches" viewBox="50 12 100 78"><path d="M100 18l44 18-44 18-44-18z"/><path d="M56 52l44 18 44-18M56 66l44 18 44-18"/></symbol>
+    <symbol id="i-portable" viewBox="2 2 96 66"><rect x="20" y="10" width="60" height="38" rx="4"/><path d="M8 60h84l-7-12H15z"/></symbol>
+    <symbol id="i-dossier" viewBox="50 22 100 64"><path d="M56 30h28l8 10h52v40H56z"/></symbol>
+  </defs>
+</svg>
+
+<!-- 1. Ouverture -->
+<section class="scene s-ouverture" data-titre="Ouverture" data-duree="10">
+  <p class="narration">Module 7. Docker Hub : personnaliser un conteneur, en faire une image, la publier, puis garder ses données grâce au stockage persistant.</p>
+  <div class="o-texte">
+    <span class="s-kicker" data-a="fondu" style="--t:.3s">420-4D4 · Serveurs Internet · module <b>07</b></span>
+    <h1><span data-a="monte" style="--t:.5s"><b class="c-cyan" style="font-weight:inherit">D</b>ocker <b class="c-violet" style="font-weight:inherit">H</b>ub</span><small data-a="monte" style="--t:1s">publier sa propre <b class="c-amber" style="font-weight:inherit">i</b>mage</small></h1>
+    <p data-a="monte" style="--t:1.7s">Du conteneur personnalisé à l'image publiée, puis le stockage persistant.</p>
+  </div>
+  <svg class="o-dessin flotte" viewBox="0 0 600 520" aria-hidden="true">
+    <ellipse class="ombre" cx="300" cy="496" rx="190" ry="14" data-a="fondu" style="--t:3s"/>
+    <g class="k-violet" data-a="fondu" style="--t:2.2s; --d:.9s">
+      <path class="nuage" transform="translate(-20 10) scale(3.2)" d="M70 74h62a18 18 0 0 0 2-36 26 26 0 0 0-50-6 20 20 0 0 0-14 42z"/>
+    </g>
+    <g class="k-amber" data-a="monte" style="--t:3s">
+      <rect class="boite" x="190" y="392" width="220" height="88" rx="8"/>
+      <path class="fin" d="M222 408v56M254 408v56M286 408v56M318 408v56M350 408v56M382 408v56"/>
+    </g>
+    <g class="k-cyan">
+      <path class="trait" pathLength="1" data-a="trace" style="--t:3.9s; --d:.7s" d="M300 372V280"/>
+      <path class="trait" pathLength="1" data-a="trace" style="--t:4.5s; --d:.4s" d="M268 312l32-32 32 32"/>
+      <text x="350" y="344" data-a="fondu" style="--t:4.5s">push</text>
+    </g>
+    <g class="k-amber" data-a="monte" style="--t:5.2s">
+      <rect class="boite" x="236" y="140" width="128" height="56" rx="6"/>
+      <path class="fin" d="M258 152v32M279 152v32M300 152v32M321 152v32M342 152v32"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 2. Le parcours -->
+<section class="scene" data-titre="Fabriquer sa propre image" data-duree="18">
+  <p class="narration">Jusqu'ici, nous avons utilisé des images toutes faites. Cette fois, on fabrique la nôtre : on part d'un conteneur nginx, on le personnalise, on en fait une image, puis on la publie sur Docker Hub. Le document le fait en cinq étapes.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le parcours</span>
+    <h2 class="k-amber" data-a="monte" style="--t:.3s">Fabriquer sa propre <em>image</em></h2>
+  </header>
+  <div class="s2">
+    <div class="chaine">
+      <div class="noeud k-amber" data-a="zoom" style="--t:1.2s"><svg class="ico"><use href="#i-couches"/></svg><strong>L'image nginx</strong><small>image toute faite</small></div>
+      <div class="lien k-cyan"><code data-a="fondu" style="--t:6.2s">run</code><svg viewBox="0 0 105 28"><path pathLength="1" data-a="trace" style="--t:6.2s; --d:.6s" d="M4 14h93"/><path data-a="fondu" style="--t:6.7s" d="M85 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-cyan" data-a="zoom" style="--t:6.8s"><svg class="ico"><use href="#i-conteneur"/></svg><strong>Un conteneur</strong><small>web01, personnalisé</small></div>
+      <div class="lien k-amber"><code data-a="fondu" style="--t:9.4s">commit</code><svg viewBox="0 0 105 28"><path pathLength="1" data-a="trace" style="--t:9.4s; --d:.6s" d="M4 14h93"/><path data-a="fondu" style="--t:9.9s" d="M85 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-amber" data-a="zoom" style="--t:10s"><svg class="ico"><use href="#i-couches"/></svg><strong>Notre image</strong><small>420-4d4:1.0</small></div>
+      <div class="lien k-violet"><code data-a="fondu" style="--t:11.8s">push</code><svg viewBox="0 0 105 28"><path pathLength="1" data-a="trace" style="--t:11.8s; --d:.6s" d="M4 14h93"/><path data-a="fondu" style="--t:12.3s" d="M85 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-violet" data-a="zoom" style="--t:12.4s"><svg class="ico"><use href="#i-nuage"/></svg><strong>Docker Hub</strong><small>hub.docker.com</small></div>
+    </div>
+    <div class="cinq">
+      <div class="pas5 k-violet" data-a="monte" style="--t:14.2s"><span class="num">1</span>Créer un dépôt sur Docker Hub</div>
+      <div class="pas5 k-cyan" data-a="monte" style="--t:14.5s"><span class="num">2</span>Personnaliser un conteneur</div>
+      <div class="pas5 k-amber" data-a="monte" style="--t:14.8s"><span class="num">3</span>Créer l'image et la publier</div>
+      <div class="pas5 k-amber" data-a="monte" style="--t:15.1s"><span class="num">4</span>Tester l'image publiée</div>
+      <div class="pas5 k-green" data-a="monte" style="--t:15.4s"><span class="num">5</span>Le stockage persistant</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Un dépôt sur Docker Hub -->
+<section class="scene" data-titre="Un dépôt sur Docker Hub" data-duree="15">
+  <p class="narration">Première étape : créer un dépôt sur hub.docker.com. C'est là que seront archivées toutes les versions du projet. Son nom, 420-4d4, s'écrit en minuscules seulement.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">étape 1</span>
+    <h2 class="k-violet" data-a="monte" style="--t:.3s">Un dépôt sur <em>Docker Hub</em></h2>
+  </header>
+  <div class="s3">
+    <div class="fureteur k-violet" data-a="monte" style="--t:.8s">
+      <div class="fen-barre"><i></i><i></i><i></i><span class="adresse">hub.docker.com/repositories</span></div>
+      <div class="formulaire">
+        <h3>Créer un dépôt<small>Repositories › Create</small></h3>
+        <div class="champs">
+          <div class="champ"><b>Votre compte</b><span class="saisie">VOTRECOMPTE</span></div>
+          <i>/</i>
+          <div class="champ"><b>Nom du dépôt</b><span class="saisie"><span data-a="tape" style="--t:2.2s; --d:.8s"><mark class="k-amber" data-a="surligne" style="--t:9.6s">420-4d4</mark></span></span></div>
+        </div>
+        <div class="bas"><span data-a="fondu" style="--t:9.6s"><b>Que des minuscules</b> dans le nom du dépôt</span><span class="puce pleine k-violet" data-a="zoom" style="--t:3.4s">Créer</span></div>
+      </div>
+    </div>
+    <div class="constats">
+      <div class="constat k-violet" data-a="droite" style="--t:1.6s"><span class="rond"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Le prérequis : un compte Docker Hub</strong><small>hub.docker.com</small></div></div>
+      <div class="constat k-amber" data-a="droite" style="--t:4.6s"><span class="rond"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Toutes les versions du projet</strong><small>archivées dans le même dépôt</small><div class="versions"><span class="puce" data-a="zoom" style="--t:5.6s">1.0</span><span class="puce avenir" data-a="zoom" style="--t:6.2s">1.1</span><span class="puce avenir" data-a="zoom" style="--t:6.8s">2.0</span></div></div></div>
+      <div class="constat k-red" data-a="droite" style="--t:9.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M12 6v8M12 18v.5"/></svg></span><div><strong>Que des minuscules</strong><small><code>420-4d4</code>, et non <code>420-4D4</code></small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Personnaliser un conteneur -->
+<section class="scene" data-titre="Personnaliser un conteneur" data-duree="20">
+  <p class="narration">On part de l'image nginx : un conteneur, web01. Avec docker exec, on entre dans son shell. On y installe l'éditeur nano, puis on remplace la page d'accueil par la nôtre. En sortant, le conteneur continue de tourner : il n'est plus identique à son image.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">étape 2</span>
+    <h2 data-a="monte" style="--t:.3s">Personnaliser un <em>conteneur</em></h2>
+  </header>
+  <div class="essai">
+    <div class="terminal" data-a="monte" style="--t:.6s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>le poste · terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:1s; --d:1.1s">docker run -d --name web01 -p 80:80 nginx</span></span>
+        <span class="cmd" data-a="fondu" style="--t:3.6s"><span data-a="tape" style="--t:3.8s; --d:.9s">docker exec -it web01 /bin/bash</span></span>
+        <div class="dedans" data-a="fondu" style="--t:5.4s">
+          <em>dans le conteneur</em>
+          <span class="cmd" data-a="fondu" style="--t:6.8s"><span data-a="tape" style="--t:7s; --d:.5s">apt update</span></span>
+          <span class="cmd" data-a="fondu" style="--t:7.8s"><span data-a="tape" style="--t:8s; --d:.6s">apt install <mark class="k-amber" data-a="surligne" style="--t:8.6s">nano</mark></span></span>
+          <span class="cmd" data-a="fondu" style="--t:9.6s"><span data-a="tape" style="--t:9.8s; --d:1s">nano /usr/share/nginx/html/<mark class="k-amber" data-a="surligne" style="--t:11.4s">index.html</mark></span></span>
+          <span class="cmd" data-a="fondu" style="--t:12.8s"><span data-a="tape" style="--t:13s; --d:.3s">exit</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="droite">
+      <div class="fureteur k-cyan" data-a="monte" style="--t:1.8s">
+        <div class="fen-barre"><i></i><i></i><i></i><span class="adresse">localhost</span></div>
+        <div class="page-web">
+          <div class="enveloppe" data-x style="--x:11s"><div class="vue" data-a="fondu" style="--t:2.6s"><h3>Welcome to nginx!</h3><p>La page d'accueil de l'image nginx.</p></div></div>
+          <div class="vue cours k-amber" data-a="fondu" style="--t:11.5s"><h3>Bienvenue au cours 420-4D4</h3><p>Si vous voyez cette page, c'est que tout va bien!</p><small>version 1.0 de l'application</small></div>
+        </div>
+      </div>
+      <div class="constat k-cyan" data-a="droite" style="--t:13.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Le conteneur tourne toujours</strong><small>sortir d'un exec ne l'arrête pas</small></div></div>
+      <div class="constat k-amber" data-a="droite" style="--t:15.6s"><span class="rond"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/></svg></span><div><strong>Différent de son image</strong><small>nano en plus, une page d'accueil sur mesure</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Du conteneur à l'image -->
+<section class="scene" data-titre="Du conteneur à l'image" data-duree="16">
+  <p class="narration">La commande docker commit fige le conteneur en une image. Son nom a trois parties : votre compte Docker Hub, le dépôt, puis la version, qu'on appelle l'étiquette. La commande docker images confirme sa présence sur le poste.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">étape 3</span>
+    <h2 class="k-amber" data-a="monte" style="--t:.3s">Du conteneur à l'<em>image</em></h2>
+  </header>
+  <div class="s5">
+    <div class="terminal k-amber" data-a="monte" style="--t:.6s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>le poste · terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:1s; --d:1.2s">docker commit web01 <mark class="k-violet" data-a="surligne" style="--t:6.4s">VOTRECOMPTE</mark>/<mark class="k-amber" data-a="surligne" style="--t:8s">420-4d4</mark>:<mark class="k-cyan" data-a="surligne" style="--t:9.2s">1.0</mark></span></span>
+        <span class="cmd" data-a="fondu" style="--t:11.6s"><span data-a="tape" style="--t:11.8s; --d:.6s">docker images</span></span>
+        <span class="out" data-a="fondu" style="--t:12.8s">REPOSITORY            TAG       IMAGE ID</span>
+        <span class="out ton k-amber" data-a="fondu" style="--t:13.1s">VOTRECOMPTE/420-4d4   1.0       3f2a9c81d7e4</span>
+        <span class="out" data-a="fondu" style="--t:13.4s">nginx                 latest    9a1c5b7e02d4</span>
+      </div>
+    </div>
+    <div class="parties">
+      <div class="carte k-violet" data-a="monte" style="--t:6.4s"><code class="puce">VOTRECOMPTE</code><div><strong>Votre compte Docker Hub</strong><small>l'endroit où l'image sera publiée</small></div></div>
+      <div class="carte k-amber" data-a="monte" style="--t:8s"><code class="puce">420-4d4</code><div><strong>Le dépôt</strong><small>celui de l'étape 1</small></div></div>
+      <div class="carte k-cyan" data-a="monte" style="--t:9.2s"><code class="puce">1.0</code><div><strong>La version</strong><small>l'étiquette, ou tag</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Publier -->
+<section class="scene" data-titre="Publier : login, puis push" data-duree="15">
+  <p class="narration">Pour publier, il faut d'abord s'authentifier : docker login, avec son mot de passe ou un jeton d'accès. Ensuite, docker push envoie l'image vers le dépôt. Elle apparaît alors sur Docker Hub.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">étape 3, la suite</span>
+    <h2 class="k-violet" data-a="monte" style="--t:.3s">Publier : <em>login</em>, puis <em>push</em></h2>
+  </header>
+  <div class="s6">
+    <div>
+      <div class="terminal k-violet" data-a="monte" style="--t:.6s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>le poste · terminal</span></div>
+        <div class="lignes">
+          <span class="cmd"><span data-a="tape" style="--t:2.2s; --d:1s">docker login --username=VOTRECOMPTE</span></span>
+          <span class="out" data-a="fondu" style="--t:3.8s">Password: ••••••••••••</span>
+          <span class="out ok" data-a="fondu" style="--t:6.2s">Login Succeeded</span>
+          <span class="cmd" data-a="fondu" style="--t:7.2s"><span data-a="tape" style="--t:7.4s; --d:1s">docker push VOTRECOMPTE/420-4d4:1.0</span></span>
+          <span class="out" data-a="fondu" style="--t:8.8s">5f70bf18a086: Pushed</span>
+          <span class="out" data-a="fondu" style="--t:9.2s">9c1b6dd6c1e6: Pushed</span>
+          <span class="out ok" data-a="fondu" style="--t:10s">1.0: digest: sha256:4f3a…</span>
+        </div>
+      </div>
+      <p class="jeton" data-a="monte" style="--t:4.8s"><span class="puce k-amber">jeton d'accès</span>au besoin, un « Access Token » remplace le mot de passe</p>
+    </div>
+    <div>
+      <div class="lieu panneau k-violet" data-a="monte" style="--t:.9s">
+        <div class="tete"><svg class="ico"><use href="#i-nuage"/></svg><div><strong>Docker Hub</strong><small>hub.docker.com</small></div></div>
+        <div class="depot">VOTRECOMPTE/420-4d4<span class="puce k-amber" data-a="zoom" style="--t:10.6s">1.0</span></div>
+      </div>
+      <div class="montee k-amber">
+        <svg viewBox="0 0 40 76"><path pathLength="1" data-a="trace" style="--t:8.6s; --d:1.2s" d="M20 72V8"/><path data-a="fondu" style="--t:9.6s" d="M8 20L20 6l12 14"/></svg>
+        <code data-a="fondu" style="--t:8.6s">docker push</code>
+      </div>
+      <div class="lieu panneau k-cyan" data-a="monte" style="--t:1.2s">
+        <div class="tete"><svg class="ico"><use href="#i-portable"/></svg><div><strong>Le poste</strong><small>l'image locale</small></div></div>
+        <div class="depot">VOTRECOMPTE/420-4d4<span class="puce k-amber">1.0</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Tester l'image publiée -->
+<section class="scene" data-titre="Tester l'image publiée" data-duree="18">
+  <p class="narration">La preuve : on efface l'image locale, puis on lance un conteneur. Docker ne la trouve plus sur le poste : il la télécharge de Docker Hub. Sur le port 88, notre page d'accueil répond. L'image peut maintenant être distribuée à l'infini.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">étape 4</span>
+    <h2 class="k-violet" data-a="monte" style="--t:.3s">Tester l'image <em>publiée</em></h2>
+  </header>
+  <div class="essai">
+    <div class="terminal k-violet" data-a="monte" style="--t:.6s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>le poste · terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:1.2s; --d:1s">docker rmi VOTRECOMPTE/420-4d4:1.0</span></span>
+        <span class="out" data-a="fondu" style="--t:2.4s">Untagged: VOTRECOMPTE/420-4d4:1.0</span>
+        <span class="cmd" data-a="fondu" style="--t:3.2s"><span data-a="tape" style="--t:3.4s; --d:1.1s">docker run -d -p <mark class="k-amber" data-a="surligne" style="--t:11s">88</mark>:80 --name web-test \</span></span>
+        <span class="suite" data-a="fondu" style="--t:4.4s">       VOTRECOMPTE/420-4d4:1.0</span>
+        <span class="out ko" data-a="fondu" style="--t:5.4s">Unable to find image 'VOTRECOMPTE/420-4d4:1.0' locally</span>
+        <span class="out ton k-violet" data-a="fondu" style="--t:7.6s">1.0: Pulling from VOTRECOMPTE/420-4d4</span>
+        <span class="out ok" data-a="fondu" style="--t:9s">Status: Downloaded newer image</span>
+      </div>
+    </div>
+    <div class="droite">
+      <div class="constat k-violet" data-a="droite" style="--t:7.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M12 5v12M7 12.5l5 5 5-5"/></svg></span><div><strong>L'image vient de Docker Hub</strong><small>absente du poste, Docker la télécharge</small></div></div>
+      <div class="fureteur k-amber" data-a="monte" style="--t:10.2s">
+        <div class="fen-barre"><i></i><i></i><i></i><span class="adresse">localhost:88</span></div>
+        <div class="page-web">
+          <div class="vue cours k-amber" data-a="fondu" style="--t:11.2s"><h3>Bienvenue au cours 420-4D4</h3><p>Si vous voyez cette page, c'est que tout va bien!</p><small>version 1.0 de l'application</small></div>
+        </div>
+      </div>
+      <div class="constat k-green" data-a="droite" style="--t:14s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Distribuée à l'infini</strong><small>nginx, notre page d'accueil et nano</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Le stockage persistant -->
+<section class="scene" data-titre="Le stockage persistant" data-duree="23">
+  <p class="narration">Un problème demeure : chaque fois qu'on recrée un conteneur, ses fichiers reviennent à l'état de départ. La solution : le stockage persistant. L'option -v lie un dossier du poste à un dossier du conteneur. On dépose un fichier dans le dossier local, et le serveur le sert aussitôt, sans publier de nouvelle image.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">étape 5</span>
+    <h2 class="k-green" data-a="monte" style="--t:.3s">Le stockage <em>persistant</em></h2>
+  </header>
+  <div class="s8">
+    <div class="deux">
+      <div class="constat k-red" data-a="gauche" style="--t:1.2s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span><div><strong>Un conteneur recréé repart de son image</strong><small>ses fichiers reviennent à l'état de départ</small></div></div>
+      <div class="constat k-green" data-a="droite" style="--t:6.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>La solution : un dossier lié</strong><small>les fichiers restent sur le poste</small></div></div>
+    </div>
+    <div class="terminal k-green" data-a="monte" style="--t:8.6s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>le poste · terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:9s; --d:.8s">docker run --name mon-nginx -d -p 8080:80 \</span></span>
+        <span class="suite" data-a="fondu" style="--t:9.8s">       <mark class="k-amber" data-a="surligne" style="--t:10s">-v</mark> <mark class="k-green" data-a="surligne" style="--t:11s">/home/alain/docker-folder/siteweb</mark>:<mark class="k-cyan" data-a="surligne" style="--t:12.6s">/usr/share/nginx/html</mark>:rw nginx</span>
+      </div>
+    </div>
+    <div class="liaison">
+      <div class="cote panneau k-green" data-a="monte" style="--t:11s">
+        <span class="etq">Sur le poste</span>
+        <div class="dossier"><svg class="ico"><use href="#i-dossier"/></svg>/home/alain/docker-folder/siteweb</div>
+        <div class="fichiers"><span class="puce" data-a="zoom" style="--t:14.8s">info.html</span><span class="puce" data-a="zoom" style="--t:18.2s">bs/</span></div>
+      </div>
+      <div class="lien k-amber"><code data-a="fondu" style="--t:13.2s">-v</code><svg viewBox="0 0 150 28"><path pathLength="1" data-a="trace" style="--t:13.2s; --d:.6s" d="M8 14h134"/><path data-a="fondu" style="--t:13.7s" d="M130 4l13 10-13 10M20 4L7 14l13 10"/></svg></div>
+      <div class="cote panneau k-cyan" data-a="monte" style="--t:12.6s">
+        <span class="etq">Dans le conteneur mon-nginx</span>
+        <div class="dossier"><svg class="ico"><use href="#i-dossier"/></svg>/usr/share/nginx/html</div>
+        <div class="fichiers"><span class="puce" data-a="zoom" style="--t:16.4s">info.html</span><span class="puce" data-a="zoom" style="--t:18.8s">bs/</span><span class="note" data-a="fondu" style="--t:19.6s">servis sans nouvelle image</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. À retenir -->
+<section class="scene" data-titre="À retenir" data-duree="21">
+  <p class="narration">À retenir. La commande docker commit transforme un conteneur en image. Son nom : le compte, le dépôt, la version. Avec docker login, puis docker push, on la publie sur Docker Hub. Et l'option -v garde les données hors du conteneur. Les étapes détaillées et le laboratoire sont dans le document 7.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">en résumé</span>
+    <h2 data-a="monte" style="--t:.3s">À retenir</h2>
+  </header>
+  <div class="s-bilan">
+    <ul class="retenir">
+      <li class="k-cyan" data-a="gauche" style="--t:1.2s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:1.6s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Un conteneur personnalisé devient une image</strong><small><code>docker commit web01 …</code></small></div></li>
+      <li class="k-amber" data-a="gauche" style="--t:4.6s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:5s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Son nom : le compte, le dépôt, la version</strong><small><code>VOTRECOMPTE/420-4d4:1.0</code></small></div></li>
+      <li class="k-violet" data-a="gauche" style="--t:7.8s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:8.2s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>S'authentifier, puis publier sur Docker Hub</strong><small><code>docker login</code>, puis <code>docker push</code></small></div></li>
+      <li class="k-green" data-a="gauche" style="--t:11.8s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:12.2s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Les données hors du conteneur</strong><small><code>-v dossier du poste:dossier du conteneur</code></small></div></li>
+    </ul>
+    <div class="fiche" data-a="zoom" style="--t:15.4s">
+      <div class="vignette"><b>07</b><svg class="ico"><use href="#i-nuage"/></svg></div>
+      <div class="info"><strong>Docker Hub</strong><small>Le document complet : les étapes détaillées, le laboratoire et le quiz de compréhension</small></div>
+    </div>
+  </div>
+</section>

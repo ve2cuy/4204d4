@@ -244,9 +244,11 @@
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const cible = ev.target;
     if (cible.closest && cible.closest("input, textarea, select, [contenteditable]")) return;
-    const surBouton = cible.closest && cible.closest("button, a, summary");
+    // Espace : lecture ou pause, même après un clic sur un bouton du lecteur (qui garde le focus).
+    // Hors du lecteur, un bouton ou un lien garde son rôle habituel.
+    const ailleurs = cible.closest && cible.closest("button, a, summary") && !cible.closest(".p-lecteur");
     const touche = ev.key.toLowerCase();
-    if ((touche === " " || touche === "k") && !(touche === " " && surBouton)) { ev.preventDefault(); basculer(); }
+    if ((touche === " " || touche === "k") && !(touche === " " && ailleurs)) { ev.preventDefault(); basculer(); }
     else if (touche === "arrowright") { ev.preventDefault(); aller(i + 1, 0); }
     else if (touche === "arrowleft") { ev.preventDefault(); aller(t > 2 || i === 0 ? i : i - 1, 0); }
     else if (touche === "home") { ev.preventDefault(); aller(0, 0); }
@@ -254,6 +256,8 @@
     else if (touche === "m" && avecSon) { prefs.son = !prefs.son; retenir(); reglerSon(); }
     else if (touche === "f") pleinEcran();
   });
+  // Sur un bouton du lecteur, l'espace relâché ne doit pas en plus activer ce bouton.
+  addEventListener("keyup", (ev) => { if (ev.key === " " && ev.target.closest && ev.target.closest(".p-lecteur button")) ev.preventDefault(); });
   // Onglet caché : les animations CSS continueraient sans l'horloge du lecteur.
   document.addEventListener("visibilitychange", () => { if (document.hidden && lecture) pause(); });
 

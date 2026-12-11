@@ -1,0 +1,226 @@
+# Quiz du document 2 - Installation de Docker (Installation/Docker/Installation-de-Docker.md).
+# Le nom du fichier est celui du document, sans .md. Voir GUIDE.md, « Quiz de compréhension ».
+titre: Quiz de compréhension
+nombre: 10   # questions tirées au hasard dans la banque à chaque essai
+questions:
+  - question: "Quelle est la façon la plus simple d'installer Docker sur un poste de travail?"
+    choix:
+      - "Compiler Docker à partir de son code source"
+      - "Créer une machine virtuelle avec Vagrant"
+      - "Utiliser l'application d'installation de Docker Desktop"
+      - "Ajouter le dépôt de Docker aux sources d'apt"
+    reponse: 3
+    explication: "Docker Desktop est la façon la plus simple sur un poste de travail (section 1)."
+
+  - question: "Docker Desktop est disponible seulement pour Windows et macOS."
+    type: vf
+    reponse: faux
+    explication: "L'application est disponible pour Windows, Linux et macOS (section 1)."
+
+  - question: "Une version de Docker sans interface graphique (GUI) est parfois requise, par exemple sur un serveur."
+    type: vf
+    reponse: vrai
+    explication: "C'est la raison d'être de l'installation en ligne de commande (section 1)."
+
+  - question: "Ce document explique comment installer Docker à partir de quoi?"
+    choix:
+      - "D'un fichier Dockerfile"
+      - "D'une image ISO à graver"
+      - "De la boutique d'applications du système"
+      - "D'une CLI (la ligne de commande)"
+    reponse: 4
+    explication: "« Ce document explique comment installer Docker à partir d'une CLI » (section 1)."
+
+  - question: "L'installation manuelle de la section 2 vaut pour Ubuntu Server comme pour Ubuntu Desktop."
+    type: vf
+    reponse: vrai
+    explication: "Le titre le dit : « Installation manuelle sous Ubuntu (Server ou Desktop) » (section 2)."
+
+  - question: "À quoi sert la ligne « leNomUtilisateur ALL=(ALL) NOPASSWD: ALL », ajoutée avec sudo visudo?"
+    choix:
+      - "À retirer le mot de passe sur sudo pour cet utilisateur"
+      - "À créer un nouvel utilisateur"
+      - "À ajouter l'utilisateur au groupe docker"
+      - "À changer le mot de passe de root"
+    reponse: 1
+    explication: "« Au besoin, retirer le mot de passe sur sudo » (début de la section 2)."
+
+  - question: "Retirer le mot de passe sur sudo est recommandé sur tous les postes, y compris un serveur de production."
+    type: vf
+    reponse: faux
+    explication: "Seulement sur une VM de laboratoire (avertissement au début de la section 2)."
+
+  - question: "Avec la ligne NOPASSWD dans la configuration de sudo, tout programme lancé par cet utilisateur peut devenir root sans mot de passe."
+    type: vf
+    reponse: vrai
+    explication: "C'est le risque signalé par l'avertissement, d'où la limite à une VM de laboratoire (section 2)."
+
+  - question: "Quelle est l'étape 1 de l'installation manuelle sous Ubuntu?"
+    choix:
+      - "Ajouter la clé PGP officielle de Docker"
+      - "Effacer toutes les installations précédentes"
+      - "Vérifier l'état du service"
+      - "Ajouter le dépôt de Docker aux sources d'apt"
+    reponse: 2
+    explication: "sudo apt remove, avec la liste des anciens paquets (étape 1 de la section 2)."
+
+  - question: "Lequel de ces paquets est retiré à l'étape 1, avant l'installation?"
+    choix: ["docker-ce-cli", "ca-certificates", "curl", "podman-docker"]
+    reponse: 4
+    explication: "La liste : docker.io, docker-compose, docker-compose-v2, docker-doc, podman-docker, containerd et runc (étape 1 de la section 2)."
+
+  - question: "Quels paquets l'étape 2 installe-t-elle avant de télécharger la clé PGP de Docker?"
+    choix:
+      - "docker.io et runc"
+      - "docker-doc et docker-compose"
+      - "ca-certificates et curl"
+      - "containerd et podman-docker"
+    reponse: 3
+    explication: "sudo apt install ca-certificates curl (étape 2 de la section 2)."
+
+  - question: "Dans quel fichier la clé PGP officielle de Docker est-elle enregistrée?"
+    choix:
+      - "/etc/apt/keyrings/docker.asc"
+      - "/etc/apt/sources.list.d/docker.sources"
+      - "/etc/group"
+      - "/etc/os-release"
+    reponse: 1
+    explication: "curl … -o /etc/apt/keyrings/docker.asc (étape 2 de la section 2)."
+
+  - question: "Dans quel fichier le dépôt de Docker est-il ajouté aux sources d'apt?"
+    choix:
+      - "/etc/apt/keyrings/docker.asc"
+      - "/etc/apt/sources.list.d/docker.sources"
+      - "/etc/group"
+      - "/etc/os-release"
+    reponse: 2
+    explication: "sudo tee /etc/apt/sources.list.d/docker.sources (étape 3 de la section 2)."
+
+  - question: "Dans le fichier docker.sources, quelle adresse le champ URIs contient-il?"
+    choix:
+      - "https://download.docker.com/linux/ubuntu"
+      - "https://www.docker.com/products/docker-desktop/"
+      - "https://docs.docker.com/docker-for-windows/install/"
+      - "https://docs.docker.com/docker-for-mac/install/"
+    reponse: 1
+    explication: "URIs: https://download.docker.com/linux/ubuntu (étape 3 de la section 2)."
+
+  - question: "Dans le fichier docker.sources, quelle valeur porte le champ Components?"
+    choix: ["main", "test", "stable", "latest"]
+    reponse: 3
+    explication: "Components: stable (étape 3 de la section 2)."
+
+  - question: "Une fois le dépôt de Docker ajouté aux sources, quelle commande lance-t-on avant d'installer les paquets?"
+    choix:
+      - "sudo apt remove"
+      - "sudo systemctl status docker"
+      - "newgrp docker"
+      - "sudo apt update"
+    reponse: 4
+    explication: "sudo apt update, juste après le fichier docker.sources (étape 3 de la section 2)."
+
+  - question: "Quels paquets l'étape 4 installe-t-elle?"
+    choix:
+      - "docker.io et docker-compose"
+      - "docker-ce, docker-ce-cli et containerd.io"
+      - "docker-doc, runc et podman-docker"
+      - "ca-certificates, curl et docker-compose-v2"
+    reponse: 2
+    explication: "sudo apt install docker-ce docker-ce-cli containerd.io (étape 4 de la section 2)."
+
+  - question: "Quelle commande vérifie l'état du service Docker?"
+    choix:
+      - "docker --version"
+      - "sudo apt update"
+      - "sudo systemctl status docker"
+      - "grep docker /etc/group"
+    reponse: 3
+    explication: "Étape 5 de la section 2."
+
+  - question: "À l'étape 6, quelle commande sert à tester Docker?"
+    choix:
+      - "docker --version"
+      - "sudo visudo"
+      - "sudo apt install docker-ce"
+      - "sudo chmod a+r /etc/apt/keyrings/docker.asc"
+    reponse: 1
+    explication: "docker --version (étape 6 de la section 2)."
+
+  - question: "Tout de suite après l'installation, la commande docker run hello-world fonctionne sans sudo pour l'utilisateur courant."
+    type: vf
+    reponse: faux
+    explication: "Elle produit une erreur de permission, tant que l'utilisateur n'est pas dans le groupe docker (section 2.1)."
+
+  - question: "Juste après l'installation, quelle erreur produit docker run hello-world, lancée sans sudo?"
+    choix:
+      - "command not found"
+      - "no space left on device"
+      - "file not found"
+      - "permission denied"
+    reponse: 4
+    explication: "« Ça devrait produire l'erreur suivante (permission denied) » (section 2.1)."
+
+  - question: "Quelle commande permet de voir si le groupe docker est présent?"
+    choix:
+      - "sudo groupadd docker"
+      - "grep docker /etc/group"
+      - "newgrp docker"
+      - "docker --version"
+    reponse: 2
+    explication: "grep docker /etc/group (section 2.1)."
+
+  - question: "Si le groupe docker n'est pas présent, il faut le créer."
+    type: vf
+    reponse: vrai
+    explication: "Avec sudo groupadd docker (section 2.1)."
+
+  - question: "Quelle commande crée le groupe docker?"
+    choix:
+      - "sudo usermod -aG docker $USER"
+      - "newgrp docker"
+      - "sudo groupadd docker"
+      - "grep docker /etc/group"
+    reponse: 3
+    explication: "sudo groupadd docker (section 2.1)."
+
+  - question: "Quelle commande ajoute l'utilisateur courant au groupe docker?"
+    choix:
+      - "sudo usermod -aG docker $USER"
+      - "sudo groupadd docker"
+      - "newgrp docker"
+      - "sudo visudo"
+    reponse: 1
+    explication: "sudo usermod -aG docker $USER (section 2.1)."
+
+  - question: "À quoi sert la commande newgrp docker?"
+    choix:
+      - "À créer le groupe docker"
+      - "À vérifier l'état du service Docker"
+      - "À effacer les installations précédentes de Docker"
+      - "À actualiser le changement au groupe docker"
+    reponse: 4
+    explication: "« Actualiser le changement au groupe docker »; docker run hello-world fonctionne ensuite pour l'utilisateur courant (section 2.1)."
+
+  - question: "L'installation sous Ubuntu avec Vagrant est décrite au complet dans ce document."
+    type: vf
+    reponse: faux
+    explication: "La section 3 renvoie à un autre document, sur la VM Docker avec Vagrant."
+
+  - question: "Pour Windows et pour macOS, le document renvoie aux instructions officielles de Docker."
+    type: vf
+    reponse: vrai
+    explication: "Un lien « Instructions officielles » dans chacune des sections 4 et 5."
+
+  - question: "Sous Windows, que faire si Docker Desktop démarre de façon infinie?"
+    choix:
+      - "Retirer le mot de passe sur sudo"
+      - "Installer ou mettre à jour WSL, avec wsl --update"
+      - "Ajouter l'utilisateur courant au groupe docker"
+      - "Lancer sudo systemctl status docker"
+    reponse: 2
+    explication: "Note de la section 4 : il faudra peut-être installer (ou mettre à jour) wsl."
+
+  - question: "La commande wsl --update fait partie de l'installation manuelle sous Ubuntu."
+    type: vf
+    reponse: faux
+    explication: "Elle se lance sous Windows, dans PowerShell, quand Docker Desktop n'en finit plus de démarrer (section 4)."

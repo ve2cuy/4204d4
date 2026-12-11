@@ -1,0 +1,413 @@
+---
+layout: presentation
+title: "Présentation · 03 · Introduction à Docker"
+numero: "03"
+module: "Introduction à Docker"
+description: "Les grandes lignes du module 03 : la commande docker, de l'image au conteneur, le cycle de vie, le mode interactif, les ports et les commandes pour observer."
+document: Documentation/Docker/Introduction-a-Docker.md
+dessin: conteneur
+---
+<!--
+  Présentation animée du document 03 (Documentation/Docker/Introduction-a-Docker.md).
+  Une <section class="scene"> par scène : data-titre, data-duree (secondes, sans narration audio) et le
+  texte de la narration dans <p class="narration">. Les éléments animés portent data-a et leur départ --t.
+  Couleurs : l'image en violet, le conteneur en cyan, l'hôte et ses ports en ambre; en exécution : vert,
+  arrêté : ambre, effacé : rouge.
+  Voir GUIDE.md, « Présentations animées ».
+-->
+<style>
+  .terminal .sh { display: block; white-space: pre; }
+  .terminal .sh::before { content: "/ # "; color: var(--cyan); }
+  .terminal .out.ko, .terminal .sh.ko { color: var(--red); }
+  .terminal .out.ok { color: var(--green); }
+  .carte { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 22px 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .carte .puce { height: 44px; font-size: 21px; }
+  .carte strong { display: block; font: 600 25px/1.25 var(--display); }
+  .carte small { display: block; margin-top: 3px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+  .geste { display: flex; align-items: center; gap: 20px; padding: 13px 20px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .geste .puce { flex: none; min-width: 156px; justify-content: center; height: 46px; font-size: 22px; }
+  .geste strong { display: block; font: 600 25px/1.25 var(--display); }
+  .geste small { display: block; margin-top: 3px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+
+  /* Scène 1 : ouverture (le dessin) */
+  .o-texte h1 { font-size: 128px; }
+  .o-dessin { flex: none; width: 600px; height: 520px; overflow: visible; }
+  .o-dessin .fenetre { fill: var(--panel); stroke: var(--line-2); stroke-width: 3; }
+  .o-dessin .filet { fill: none; stroke: var(--line-2); stroke-width: 3; }
+  .o-dessin .pt { fill: var(--line-2); }
+  .o-dessin text { font: 500 32px var(--mono); fill: var(--fg); }
+  .o-dessin text.invite { fill: var(--green); }
+  .o-dessin text.sortie { fill: var(--muted); font-size: 27px; }
+  .o-dessin .trait { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .o-dessin .boite { fill: color-mix(in srgb, var(--c) 14%, var(--panel)); stroke: var(--c); stroke-width: 3; stroke-linejoin: round; }
+  .o-dessin .fin { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; opacity: .8; }
+  .o-dessin .ombre { fill: color-mix(in srgb, var(--cyan) 14%, transparent); }
+
+  /* Scènes 2, 4 et 6 : un terminal et ses explications */
+  .essai { display: grid; grid-template-columns: 850px 1fr; gap: 40px; align-items: start; }
+  .essai .terminal { font-size: 21px; }
+  .constats { display: flex; flex-direction: column; gap: 14px; }
+  .aligne mark { margin: 0 -.12em; }
+
+  /* Scène 3 : de l'image au conteneur */
+  .s3 { display: flex; flex-direction: column; gap: 40px; padding-top: 12px; }
+  .s3 .noeud { width: 290px; gap: 7px; padding: 30px 12px 26px; }
+  .s3 .noeud .ico { width: 124px; height: 86px; }
+  .s3 .noeud em, .s5 .noeud em { font-style: normal; font-size: 20px; line-height: 1.3; color: var(--muted); }
+  .s3 .noeud.plusieurs { width: 400px; }
+  .trio { display: flex; align-items: center; justify-content: center; gap: 14px; height: 86px; }
+  .s3 .trio .ico { width: 104px; height: 58px; }
+  .trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+  /* Scène 5 : le cycle de vie */
+  .s5 { display: flex; flex-direction: column; gap: 26px; }
+  .s5 .chaine { gap: 16px; }
+  .s5 .noeud { width: 224px; gap: 6px; padding: 18px 10px 16px; }
+  .s5 .noeud .ico { width: 100px; height: 60px; }
+  .s5 .noeud.efface .ico { stroke-dasharray: 5 6; }
+  .s5 .lien { gap: 6px; }
+  .s5 .lien svg { height: 24px; }
+  .nommer { display: grid; grid-template-columns: 800px 1fr; gap: 30px; align-items: center; }
+  .nommer .terminal { font-size: 21px; }
+  .nommer .constats { gap: 12px; }
+
+  /* Scène 6 : entrer dans un conteneur */
+  .s6 .terminal { font-size: 22px; }
+  .s6 .constats { gap: 12px; }
+
+  /* Scène 7 : ouvrir un port */
+  .s7 { display: flex; flex-direction: column; gap: 26px; }
+  .s7 .terminal { font-size: 25px; }
+  .reseau { display: grid; grid-template-columns: 340px 110px 1fr; align-items: center; }
+  .fureteur { border-radius: 18px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 40px 70px -50px var(--amber); }
+  .fureteur .adresse { margin-left: 10px; flex: 1 1 auto; display: flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 15px; background: var(--panel); border: 1px solid var(--line); font: 500 18px/1 var(--mono); letter-spacing: 0; color: var(--fg); }
+  .fureteur .adresse b { font-weight: 500; color: var(--amber); }
+  .fureteur .page { display: grid; align-items: center; height: 190px; padding: 0 24px; }
+  .fureteur .page > * { grid-area: 1 / 1; }
+  .fureteur .vue { display: flex; flex-direction: column; gap: 10px; }
+  .fureteur .vue.echec strong { color: var(--muted); }
+  .fureteur .page strong { font: 700 28px/1.2 var(--display); }
+  .fureteur .page small { font-size: 19px; line-height: 1.4; color: var(--muted); }
+  .hote { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 58px 26px 26px; border-radius: 24px; border: 2px dashed color-mix(in srgb, var(--amber) 55%, var(--line-2)); }
+  .hote > .etq { position: absolute; left: 26px; top: 22px; }
+  .port { position: relative; height: 56px; padding: 0 20px; font-size: 25px; }
+  .halo { position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 16%, transparent); pointer-events: none; }
+  .passage { display: grid; align-items: center; }
+  .passage > * { grid-area: 1 / 1; }
+  .ferme { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 23px; white-space: nowrap; color: var(--muted); }
+  .ferme .rond { width: 38px; height: 38px; }
+  .ferme .rond svg { width: 20px; height: 20px; }
+  .cont { display: flex; align-items: center; gap: 24px; padding: 24px 30px 24px 26px; color: var(--c); }
+  .cont-corps { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .cont .ico { flex: none; width: 110px; height: 62px; }
+  .hote > .lien code { font-size: 24px; }
+  .cont strong { display: block; font: 700 28px/1.2 var(--display); color: var(--fg); }
+  .cont small { display: block; margin-top: 2px; font: 400 20px var(--mono); color: var(--muted); }
+
+  /* Scène 8 : agir et observer */
+  .s8 { display: flex; flex-direction: column; gap: 22px; }
+  .outils { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+  .outil { display: flex; flex-direction: column; gap: 14px; padding: 22px 26px 22px; }
+  .outil .o-tete { display: flex; align-items: center; gap: 18px; }
+  .outil .o-tete .puce { height: 46px; font-size: 22px; }
+  .outil .o-tete strong { font: 600 26px/1.2 var(--display); }
+  .o-ecran { padding: 10px 16px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); font: 400 19px/1.65 var(--mono); }
+  .o-ecran span { display: block; white-space: pre; overflow: hidden; }
+  .o-ecran .cmd::before { content: "$ "; color: var(--green); }
+  .o-ecran .out { color: var(--muted); }
+  .o-ecran .out b { font-weight: 500; color: var(--c); }
+  .souris { margin: 0; display: flex; align-items: center; gap: 14px; font-size: 23px; color: var(--muted); }
+  .souris .puce { height: 42px; font-size: 20px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-conteneur" viewBox="46 22 108 60"><rect x="52" y="30" width="96" height="44" rx="3"/><path d="M64 36v32M76 36v32M88 36v32M100 36v32M112 36v32M124 36v32M136 36v32"/></symbol>
+    <symbol id="i-couches" viewBox="50 12 100 78"><path d="M100 18l44 18-44 18-44-18z"/><path d="M56 52l44 18 44-18M56 66l44 18 44-18"/></symbol>
+    <symbol id="i-nuage" viewBox="44 4 112 78"><path d="M70 74h62a18 18 0 0 0 2-36 26 26 0 0 0-50-6 20 20 0 0 0-14 42z"/></symbol>
+  </defs>
+</svg>
+
+<!-- 1. Ouverture -->
+<section class="scene s-ouverture" data-titre="Ouverture" data-duree="10">
+  <p class="narration">Module 3. Docker, les commandes de base : lancer un conteneur, le suivre, y entrer, puis l'ouvrir au réseau.</p>
+  <div class="o-texte">
+    <span class="s-kicker" data-a="fondu" style="--t:.3s">420-4D4 · Serveurs Internet · module <b>03</b></span>
+    <h1><span data-a="monte" style="--t:.5s"><b class="c-cyan" style="font-weight:inherit">I</b>ntroduction</span><small data-a="monte" style="--t:1s">à <b class="c-amber" style="font-weight:inherit">D</b>ocker</small></h1>
+    <p data-a="monte" style="--t:1.7s">Les commandes de base, pour lancer, suivre et ouvrir un conteneur.</p>
+  </div>
+  <svg class="o-dessin flotte" viewBox="0 0 600 520" aria-hidden="true">
+    <ellipse class="ombre" cx="300" cy="482" rx="250" ry="16" data-a="fondu" style="--t:2.2s"/>
+    <g data-a="monte" style="--t:2.2s">
+      <rect class="fenetre" x="50" y="30" width="500" height="204" rx="18"/>
+      <path class="filet" d="M50 80h500"/>
+      <circle class="pt" cx="82" cy="55" r="7"/><circle class="pt" cx="106" cy="55" r="7"/><circle class="pt" cx="130" cy="55" r="7"/>
+      <text class="invite" x="82" y="140">$</text>
+      <text x="118" y="140" data-a="fondu" style="--t:3s">docker run -d nginx</text>
+      <text class="sortie" x="82" y="192" data-a="fondu" style="--t:3.8s">eb66bdef2f73…</text>
+    </g>
+    <g class="k-cyan">
+      <path class="trait" pathLength="1" data-a="trace" style="--t:4.2s; --d:.4s" d="M300 250v52"/>
+      <path class="trait" pathLength="1" data-a="trace" style="--t:4.5s; --d:.3s" d="M282 286l18 18 18-18"/>
+    </g>
+    <g class="k-cyan" data-a="empile" style="--t:4.8s">
+      <rect class="boite" x="214" y="330" width="172" height="96" rx="8"/>
+      <path class="fin" d="M240 348v60M264 348v60M288 348v60M312 348v60M336 348v60M360 348v60"/>
+    </g>
+    <g class="k-cyan" data-a="empile" style="--t:5.3s">
+      <rect class="boite" x="22" y="330" width="172" height="96" rx="8"/>
+      <path class="fin" d="M48 348v60M72 348v60M96 348v60M120 348v60M144 348v60M168 348v60"/>
+    </g>
+    <g class="k-cyan" data-a="empile" style="--t:5.7s">
+      <rect class="boite" x="406" y="330" width="172" height="96" rx="8"/>
+      <path class="fin" d="M432 348v60M456 348v60M480 348v60M504 348v60M528 348v60M552 348v60"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 2. Une seule commande -->
+<section class="scene" data-titre="Une seule commande" data-duree="20">
+  <p class="narration">Tout passe par une seule commande : docker. On la tape dans un terminal, sur son poste ou sur un serveur joint par ssh. En cas de doute, l'aide est intégrée : docker --help pour la liste des commandes, puis l'aide d'une commande précise, comme docker ps --help.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le point de départ</span>
+    <h2 data-a="monte" style="--t:.3s">Une seule commande : <em>docker</em></h2>
+  </header>
+  <div class="essai">
+    <div class="terminal" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>terminal</span></div>
+      <div class="lignes">
+        <span class="cmd" data-a="fondu" style="--t:6.4s"><span data-a="tape" style="--t:6.6s; --d:.8s">ssh etudiant@serveur</span></span>
+        <span class="cmd" data-a="fondu" style="--t:10.6s"><span data-a="tape" style="--t:10.8s; --d:.6s">docker <mark class="k-green" data-a="surligne" style="--t:11.6s">--help</mark></span></span>
+        <span class="out" data-a="fondu" style="--t:11.9s">Usage:  docker [OPTIONS] COMMAND</span>
+        <span class="out ton k-violet" data-a="fondu" style="--t:12.3s">Management Commands:</span>
+        <span class="out" data-a="fondu" style="--t:12.5s">  container   Manage containers</span>
+        <span class="out" data-a="fondu" style="--t:12.7s">  image       Manage images</span>
+        <span class="out ton k-cyan" data-a="fondu" style="--t:13.1s">Commands:</span>
+        <span class="out" data-a="fondu" style="--t:13.3s">  build       Build an image from a Dockerfile</span>
+        <span class="out" data-a="fondu" style="--t:13.5s">  exec        Run a command in a running container</span>
+        <span class="cmd" data-a="fondu" style="--t:16s"><span data-a="tape" style="--t:16.2s; --d:.7s">docker ps <mark class="k-green" data-a="surligne" style="--t:17.1s">--help</mark></span></span>
+        <span class="out" data-a="fondu" style="--t:17.4s">Usage:  docker ps [OPTIONS]</span>
+      </div>
+    </div>
+    <div class="constats">
+      <div class="carte k-cyan" data-a="droite" style="--t:1.2s"><code class="puce">docker</code><div><strong>Une commande pour tout gérer</strong><small>les images, les conteneurs et leurs ressources</small></div></div>
+      <div class="carte k-amber" data-a="droite" style="--t:4.6s"><code class="puce">ssh</code><div><strong>Sur place ou à distance</strong><small>son poste, ou un serveur Linux</small></div></div>
+      <div class="carte k-green" data-a="droite" style="--t:10s"><code class="puce">--help</code><div><strong>L'aide, toujours sous la main</strong><small>générale, ou celle d'une commande précise</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. De l'image au conteneur -->
+<section class="scene" data-titre="De l'image au conteneur" data-duree="18">
+  <p class="narration">Tout part d'une image. docker search la trouve sur Docker Hub; docker pull la télécharge sur le poste. Ensuite, docker run en fait un conteneur : une instance de l'image, qui s'exécute. Et une même image peut donner plusieurs conteneurs.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">les deux notions</span>
+    <h2 data-a="monte" style="--t:.3s">De l'<em class="k-violet">image</em> au <em>conteneur</em></h2>
+  </header>
+  <div class="s3">
+    <div class="chaine">
+      <div class="noeud k-amber" data-a="zoom" style="--t:1.8s"><svg class="ico"><use href="#i-nuage"/></svg><strong>Docker Hub</strong><small>hub.docker.com</small><em>le dépôt des images</em></div>
+      <div class="lien k-violet"><code data-a="fondu" style="--t:4.6s">docker pull</code><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:4.6s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:5.1s" d="M100 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-violet" data-a="zoom" style="--t:5.3s"><svg class="ico"><use href="#i-couches"/></svg><strong>L'image</strong><small>alpine:latest</small><em>le modèle, sur le poste</em></div>
+      <div class="lien k-cyan"><code data-a="fondu" style="--t:7.6s">docker run</code><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:7.6s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:8.1s" d="M100 4l13 10-13 10"/></svg></div>
+      <div class="noeud plusieurs k-cyan" data-a="zoom" style="--t:8.3s">
+        <div class="trio"><svg class="ico"><use href="#i-conteneur"/></svg><svg class="ico" data-a="zoom" style="--t:12.8s"><use href="#i-conteneur"/></svg><svg class="ico" data-a="zoom" style="--t:13.6s"><use href="#i-conteneur"/></svg></div>
+        <strong>Les conteneurs</strong><small>une image, plusieurs instances</small><em>ce qui s'exécute</em>
+      </div>
+    </div>
+    <div class="trois">
+      <div class="carte k-amber" data-a="monte" style="--t:2.2s"><code class="puce">docker search cowsay</code><div><strong>Trouver une image</strong><small>parmi celles de Docker Hub</small></div></div>
+      <div class="carte k-violet" data-a="monte" style="--t:5s"><code class="puce">docker pull alpine</code><div><strong>La télécharger</strong><small>sans étiquette : la version <code>latest</code></small></div></div>
+      <div class="carte k-cyan" data-a="monte" style="--t:8s"><code class="puce">docker run alpine</code><div><strong>En démarrer un conteneur</strong><small>une instance de l'image</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Voir ce qui existe -->
+<section class="scene" data-titre="Voir ce qui existe" data-duree="16">
+  <p class="narration">Deux listes à connaître. docker images : les images présentes sur le poste. docker ps : les conteneurs en exécution. Avec l'option -a, on voit aussi ceux qui sont terminés : un conteneur arrêté existe encore.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">l'inventaire</span>
+    <h2 data-a="monte" style="--t:.3s">Voir ce qui existe</h2>
+  </header>
+  <div class="essai">
+    <div class="terminal" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:1.8s; --d:.6s">docker images</span></span>
+        <span class="out ton k-violet" data-a="fondu" style="--t:2.8s">REPOSITORY     TAG      IMAGE ID       SIZE</span>
+        <span class="out" data-a="fondu" style="--t:3s">alpine         latest   7731472c3f2a   5.61MB</span>
+        <span class="out" data-a="fondu" style="--t:3.2s">hello-world    latest   bf756fb1ae65   13.3kB</span>
+        <span class="cmd" data-a="fondu" style="--t:4.8s"><span data-a="tape" style="--t:5s; --d:.5s">docker ps</span><span data-a="tape" style="--t:7.8s; --d:.3s"> <mark class="k-amber" data-a="surligne" style="--t:8.2s">-a</mark></span></span>
+        <span class="out ton k-cyan" data-a="fondu" style="--t:5.9s">CONTAINER ID  IMAGE        STATUS         NAMES</span>
+        <span class="out aligne" data-a="fondu" style="--t:6.1s">c8026675b9b7  alpine       <mark class="k-green" data-a="surligne" style="--t:6.7s">Up 48 minutes</mark>  intelligent_noether</span>
+        <span class="out aligne" data-a="fondu" style="--t:8.6s">1114bbe1af61  alpine       <mark class="k-amber" data-a="surligne" style="--t:11.4s">Exited (0)</mark>     dazzling_zhukovsky</span>
+        <span class="out aligne" data-a="fondu" style="--t:8.9s">d09c5b00adca  hello-world  <mark class="k-amber" data-a="surligne" style="--t:11.6s">Exited (0)</mark>     charming_mcnulty</span>
+      </div>
+    </div>
+    <div class="constats">
+      <div class="carte k-violet" data-a="droite" style="--t:2.2s"><code class="puce">docker images</code><div><strong>Les images du poste</strong><small>nom, étiquette, identifiant et taille</small></div></div>
+      <div class="carte k-green" data-a="droite" style="--t:5.2s"><code class="puce">docker ps</code><div><strong>Les conteneurs en exécution</strong><small>la forme courte de <code>docker container ls</code></small></div></div>
+      <div class="carte k-amber" data-a="droite" style="--t:8s"><code class="puce">docker ps -a</code><div><strong>Tous les conteneurs</strong><small>même terminés : ils existent encore</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Le cycle de vie -->
+<section class="scene" data-titre="Le cycle de vie" data-duree="20">
+  <p class="narration">Un conteneur a un cycle de vie. docker run le crée et le démarre. docker stop l'arrête; docker restart le relance, avec tout ce qu'il contenait. docker rm l'efface pour de bon. Et pour s'y retrouver, on lui donne un nom, avec l'option --name.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">du début à la fin</span>
+    <h2 data-a="monte" style="--t:.3s">Le cycle de vie d'un conteneur</h2>
+  </header>
+  <div class="s5">
+    <div class="chaine">
+      <div class="noeud k-violet" data-a="zoom" style="--t:.9s"><svg class="ico"><use href="#i-couches"/></svg><strong>L'image</strong><small>alpine</small><em>le modèle</em></div>
+      <div class="lien k-green"><code data-a="fondu" style="--t:3s">run</code><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:3s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:3.5s" d="M100 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-green" data-a="zoom" style="--t:3.7s"><svg class="ico"><use href="#i-conteneur"/></svg><strong>En exécution</strong><small>Up 3 minutes</small><em>il travaille</em></div>
+      <div class="lien">
+        <code class="ton k-amber" data-a="fondu" style="--t:5.8s">stop</code>
+        <svg class="ton k-amber" viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:5.8s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:6.3s" d="M100 4l13 10-13 10"/></svg>
+        <svg class="ton k-green" viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:7.6s; --d:.6s" d="M116 14H8"/><path data-a="fondu" style="--t:8.1s" d="M20 4L7 14l13 10"/></svg>
+        <code class="ton k-green" data-a="fondu" style="--t:7.6s">restart</code>
+      </div>
+      <div class="noeud k-amber" data-a="zoom" style="--t:6.5s"><svg class="ico"><use href="#i-conteneur"/></svg><strong>Arrêté</strong><small>Exited (0)</small><em>son contenu est gardé</em></div>
+      <div class="lien k-red"><code data-a="fondu" style="--t:10.6s">rm</code><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:10.6s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:11.1s" d="M100 4l13 10-13 10"/></svg></div>
+      <div class="noeud efface k-red" data-a="zoom" style="--t:11.3s"><svg class="ico"><use href="#i-conteneur"/></svg><strong>Effacé</strong><small>docker rm</small><em>pour de bon</em></div>
+    </div>
+    <div class="nommer">
+      <div class="terminal" data-a="monte" style="--t:12.8s">
+        <div class="fen-barre"><i></i><i></i><i></i><span>terminal</span></div>
+        <div class="lignes">
+          <span class="cmd"><span data-a="tape" style="--t:13.4s; --d:1s">docker run -it -d <mark class="k-cyan" data-a="surligne" style="--t:15.6s">--name monAlpine</mark> alpine</span></span>
+          <span class="out" data-a="fondu" style="--t:14.6s">ce5bde565bfa…</span>
+          <span class="cmd" data-a="fondu" style="--t:16.4s"><span data-a="tape" style="--t:16.6s; --d:.6s">docker stop monAlpine</span></span>
+        </div>
+      </div>
+      <div class="constats">
+        <div class="geste k-cyan" data-a="droite" style="--t:14.6s"><code class="puce">--name</code><div><strong>Un nom à soi</strong><small>sinon, Docker en invente un</small></div></div>
+        <div class="geste k-amber" data-a="droite" style="--t:17.4s"><code class="puce">c8</code><div><strong>Ou le début de l'identifiant</strong><small><code>docker stop c8</code> suffit, s'il est unique</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Entrer dans un conteneur -->
+<section class="scene s6" data-titre="Entrer dans un conteneur" data-duree="22">
+  <p class="narration">Pour travailler dans un conteneur, on le lance avec l'option -it : interactif, avec un terminal. On se retrouve dans son shell. Attention : exit termine le conteneur. Pour en sortir sans l'arrêter, la séquence Contrôle P, puis Q. Et avec -d, le conteneur tourne en arrière-plan; docker attach permet d'y revenir.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le mode interactif</span>
+    <h2 data-a="monte" style="--t:.3s">Entrer dans un conteneur</h2>
+  </header>
+  <div class="essai">
+    <div class="terminal" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:1.6s; --d:.9s">docker run <mark class="k-cyan" data-a="surligne" style="--t:3.6s">-it</mark> alpine</span></span>
+        <span class="sh" data-a="fondu" style="--t:6s"><span data-a="tape" style="--t:6.6s; --d:.3s">ls</span></span>
+        <span class="out" data-a="fondu" style="--t:7.2s">bin  dev  etc  home  lib  root  tmp  usr  var</span>
+        <span class="sh ko" data-a="fondu" style="--t:8.4s"><span data-a="tape" style="--t:8.8s; --d:.4s">exit</span></span>
+        <span class="cmd" data-a="fondu" style="--t:14.8s"><span data-a="tape" style="--t:15s; --d:.9s">docker run -it <mark class="k-amber" data-a="surligne" style="--t:16s">-d</mark> alpine</span></span>
+        <span class="out" data-a="fondu" style="--t:16.4s">c8026675b9b7…</span>
+        <span class="cmd" data-a="fondu" style="--t:17.6s"><span data-a="tape" style="--t:17.8s; --d:.7s">docker attach c8</span></span>
+        <span class="sh" data-a="fondu" style="--t:18.9s"> </span>
+      </div>
+    </div>
+    <div class="constats">
+      <div class="geste k-cyan" data-a="droite" style="--t:3.8s"><code class="puce">-it</code><div><strong>Le mode interactif</strong><small>on obtient le shell du conteneur</small></div></div>
+      <div class="geste k-red" data-a="droite" style="--t:9s"><code class="puce">exit</code><div><strong>Termine le conteneur</strong><small>son shell était son seul programme</small></div></div>
+      <div class="geste k-green" data-a="droite" style="--t:11s"><code class="puce">Ctrl P, Q</code><div><strong>Sortir sans l'arrêter</strong><small>le conteneur continue de tourner</small></div></div>
+      <div class="geste k-amber" data-a="droite" style="--t:15.4s"><code class="puce">-d</code><div><strong>En arrière-plan</strong><small><code>docker attach</code> pour y revenir</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Ouvrir un port -->
+<section class="scene" data-titre="Ouvrir un port" data-duree="23">
+  <p class="narration">Par défaut, le réseau d'un conteneur est isolé. Pour joindre un serveur web comme nginx, on relie un port de l'hôte à un port du conteneur, avec l'option -p. Ici, le port 8080 du poste mène au port 80 du conteneur. Dans le fureteur, localhost 8080 affiche la page de nginx.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">les ports IP</span>
+    <h2 data-a="monte" style="--t:.3s">Ouvrir un <em class="k-amber">port</em> vers le conteneur</h2>
+  </header>
+  <div class="s7">
+    <div class="terminal" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:3.8s; --d:1.4s">docker run -d <mark class="k-violet" data-a="surligne" style="--t:10.4s">-p</mark> <mark class="k-amber" data-a="surligne" style="--t:12s">8080</mark>:<mark class="k-cyan" data-a="surligne" style="--t:14.4s">80</mark> --name monServeurWeb nginx</span></span>
+      </div>
+    </div>
+    <div class="reseau">
+      <div class="fureteur" data-a="monte" style="--t:1.2s">
+        <div class="fen-barre"><i></i><i></i><i></i><span class="adresse">localhost:<b>8080</b></span></div>
+        <div class="page">
+          <div data-x style="--x:18.4s"><div class="vue echec" data-a="fondu" style="--t:1.8s"><strong>Site inaccessible</strong><small>localhost n'autorise pas la connexion.</small></div></div>
+          <div class="vue" data-a="fondu" style="--t:19s"><strong>Welcome to nginx!</strong><small>If you see this page, the nginx web server is successfully installed.</small></div>
+        </div>
+      </div>
+      <div class="lien k-amber"><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:17.8s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:18.3s" d="M100 4l13 10-13 10"/></svg></div>
+      <div class="hote k-amber" data-a="monte" style="--t:.8s">
+        <span class="etq">L'hôte · votre poste</span>
+        <code class="puce port k-amber" data-a="zoom" style="--t:12s">port 8080</code>
+        <div class="passage">
+          <div data-x style="--x:11.2s"><div class="ferme k-red" data-a="fondu" style="--t:1.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>accès fermé</div></div>
+          <div class="lien k-violet"><code data-a="fondu" style="--t:13.2s">-p 8080:80</code><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:13.2s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:13.7s" d="M100 4l13 10-13 10"/></svg></div>
+        </div>
+        <div class="cont panneau k-cyan">
+          <code class="puce port"><i class="halo" data-a="allume" style="--t:14.4s"></i>port 80</code>
+          <div class="cont-corps"><svg class="ico"><use href="#i-conteneur"/></svg><div><strong>monServeurWeb</strong><small>nginx · réseau isolé</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Agir et observer -->
+<section class="scene" data-titre="Agir et observer" data-duree="19">
+  <p class="narration">Le conteneur tourne. docker exec y lance une commande : par exemple un shell, pour modifier la page d'accueil. docker logs affiche son journal. docker stats, sa consommation de processeur et de mémoire. Et docker inspect, sa fiche complète, en JSON.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">pendant qu'il tourne</span>
+    <h2 data-a="monte" style="--t:.3s">Agir et observer</h2>
+  </header>
+  <div class="s8">
+    <div class="outils">
+      <article class="outil panneau k-cyan" data-a="monte" style="--t:1.2s">
+        <div class="o-tete"><code class="puce">docker exec</code><strong>Lancer une commande dedans</strong></div>
+        <div class="o-ecran"><span class="cmd" data-a="fondu" style="--t:2.6s">docker exec -it monServeurWeb /bin/bash</span><span class="out" data-a="fondu" style="--t:3.8s">root@eb66bdef2f73:/# <b>cd /usr/share/nginx/html</b></span></div>
+      </article>
+      <article class="outil panneau k-amber" data-a="monte" style="--t:7.2s">
+        <div class="o-tete"><code class="puce">docker logs</code><strong>Lire son journal</strong></div>
+        <div class="o-ecran"><span class="cmd" data-a="fondu" style="--t:7.8s">docker logs monServeurWeb</span><span class="out" data-a="fondu" style="--t:8.4s">172.17.0.1 - - "GET / HTTP/1.1" <b>200</b> 612</span></div>
+      </article>
+      <article class="outil panneau k-green" data-a="monte" style="--t:9.4s">
+        <div class="o-tete"><code class="puce">docker stats</code><strong>Mesurer sa consommation</strong></div>
+        <div class="o-ecran"><span class="cmd" data-a="fondu" style="--t:10s">docker container stats</span><span class="out" data-a="fondu" style="--t:10.8s">monServeurWeb  CPU <b>0.00%</b>  MEM <b>2.098MiB</b> / 1.942GiB</span></div>
+      </article>
+      <article class="outil panneau k-violet" data-a="monte" style="--t:12.8s">
+        <div class="o-tete"><code class="puce">docker inspect</code><strong>Tout savoir, en JSON</strong></div>
+        <div class="o-ecran"><span class="cmd" data-a="fondu" style="--t:13.4s">docker inspect monServeurWeb | grep IPAddress</span><span class="out" data-a="fondu" style="--t:14.2s">    "IPAddress": <b>"172.17.0.3"</b>,</span></div>
+      </article>
+    </div>
+    <p class="souris" data-a="monte" style="--t:16.2s">Et à la souris :<span class="puce k-cyan">Portainer</span><span class="puce k-violet">Arcane</span><span class="puce k-amber">LazyDocker</span></p>
+  </div>
+</section>
+
+<!-- 9. À retenir -->
+<section class="scene" data-titre="À retenir" data-duree="22">
+  <p class="narration">À retenir. Une image, des conteneurs : pull télécharge, run démarre. docker ps et docker images montrent ce qui existe. L'option -it pour entrer, -d pour l'arrière-plan, -p pour ouvrir un port. Et exec, logs, inspect pour agir et comprendre. Les exemples, le laboratoire et le quiz sont dans le document 3.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">en résumé</span>
+    <h2 data-a="monte" style="--t:.3s">À retenir</h2>
+  </header>
+  <div class="s-bilan">
+    <ul class="retenir">
+      <li class="k-violet" data-a="gauche" style="--t:1.2s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:1.6s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Une image, des conteneurs</strong><small><code>docker pull</code> télécharge, <code>docker run</code> démarre</small></div></li>
+      <li class="k-green" data-a="gauche" style="--t:4.4s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:4.8s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Voir ce qui existe</strong><small><code>docker images</code>, <code>docker ps</code> et <code>docker ps -a</code></small></div></li>
+      <li class="k-cyan" data-a="gauche" style="--t:8s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:8.4s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Trois options de <code>run</code></strong><small><code>-it</code> pour entrer, <code>-d</code> en arrière-plan, <code>-p</code> pour un port</small></div></li>
+      <li class="k-amber" data-a="gauche" style="--t:12.8s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:13.2s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Agir et comprendre</strong><small><code>docker exec</code>, <code>logs</code>, <code>stats</code> et <code>inspect</code></small></div></li>
+    </ul>
+    <div class="fiche" data-a="zoom" style="--t:16.4s">
+      <div class="vignette"><b>03</b><svg class="ico"><use href="#i-conteneur"/></svg></div>
+      <div class="info"><strong>Introduction à Docker</strong><small>Le document complet : exemples, laboratoire et quiz de compréhension</small></div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,306 @@
+---
+layout: presentation
+title: "Présentation · 02 · Installation de Docker"
+numero: "02"
+module: "Installation de Docker"
+description: "Les grandes lignes du module 02 : Docker Desktop ou le moteur en ligne de commande, l'installation sous Ubuntu, Docker sans sudo, Windows, macOS et Vagrant."
+document: Installation/Docker/Installation-de-Docker.md
+dessin: telechargement
+---
+<!--
+  Présentation animée du document 02 (Installation/Docker/Installation-de-Docker.md).
+  Une <section class="scene"> par scène : data-titre, data-duree (secondes, sans narration audio) et le
+  texte de la narration dans <p class="narration">. Les éléments animés portent data-a et leur départ --t.
+  Couleurs : Docker Desktop en violet, le moteur et la ligne de commande en cyan.
+  Voir GUIDE.md, « Présentations animées ».
+-->
+<style>
+  .halo { position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 16%, transparent); pointer-events: none; }
+  .terminal .rem, .terminal .suite { display: block; white-space: pre; }
+  .terminal .rem { color: var(--muted); font-style: italic; }
+  .terminal .out.ko { color: var(--red); }
+  .terminal .out.ok { color: var(--green); }
+  .carte { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 22px 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .carte .puce { height: 44px; font-size: 21px; }
+  .carte strong { display: block; font: 600 25px/1.25 var(--display); }
+  .carte small { display: block; margin-top: 3px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+
+  /* Scène 1 : ouverture (le dessin) */
+  .o-texte h1 { font-size: 132px; }
+  .o-dessin { flex: none; width: 600px; height: 520px; overflow: visible; }
+  .o-dessin .trait { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .o-dessin .boite { fill: color-mix(in srgb, var(--c) 14%, var(--panel)); stroke: var(--c); stroke-width: 3; stroke-linejoin: round; }
+  .o-dessin .fin { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; opacity: .8; }
+  .o-dessin .ombre { fill: color-mix(in srgb, var(--cyan) 14%, transparent); }
+  .o-dessin text { font: 500 25px var(--mono); fill: var(--muted); text-anchor: middle; }
+
+  /* Scène 2 : deux chemins */
+  .chemins { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .chemin { display: flex; flex-direction: column; gap: 20px; min-height: 410px; padding: 30px 34px 28px; }
+  .chemin .tete { display: flex; align-items: center; gap: 24px; color: var(--c); }
+  .chemin .tete .ico { flex: none; width: 118px; height: 84px; }
+  .chemin .tete strong { display: block; font: 700 38px/1.15 var(--display); color: var(--fg); }
+  .chemin .tete small { display: block; margin-top: 6px; font: 400 21px var(--mono); color: var(--muted); }
+  .chemin p { margin: 0; font-size: 25px; line-height: 1.4; color: var(--muted); }
+  .chemin .puces { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; }
+  .chemin .choix { position: absolute; right: 26px; top: -24px; }
+
+  /* Scène 3 : quatre étapes sous Ubuntu */
+  .s3 { display: grid; grid-template-columns: 520px 1fr; gap: 40px; align-items: start; }
+  .pas { display: flex; flex-direction: column; gap: 14px; }
+  .etape { display: flex; align-items: center; gap: 20px; min-height: 104px; padding: 14px 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .etape .num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); font: 500 24px var(--mono); }
+  .etape strong { display: block; font: 600 25px/1.25 var(--display); }
+  .etape small { display: block; margin-top: 4px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+  .s3 .terminal { font-size: 20px; }
+
+  /* Scène 4 : trois paquets, trois rôles */
+  .s4 { display: flex; flex-direction: column; gap: 46px; padding-top: 22px; }
+  .s4 .noeud { width: 276px; gap: 9px; padding: 38px 12px 34px; }
+  .s4 .noeud .ico { width: 136px; height: 94px; margin-bottom: 8px; }
+  .s4 .noeud em { font-style: normal; font-size: 20px; line-height: 1.3; color: var(--muted); }
+  .service { margin: 0; align-self: flex-start; display: flex; align-items: center; gap: 18px; padding: 16px 26px 16px 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); font-size: 25px; color: var(--muted); }
+
+  /* Scènes 5 et 6 : un terminal et ses explications */
+  .essai { display: grid; grid-template-columns: 850px 1fr; gap: 40px; align-items: start; }
+  .essai .terminal { font-size: 23px; }
+  .constats { display: flex; flex-direction: column; gap: 14px; }
+  .constat { display: flex; align-items: center; gap: 20px; padding: 18px 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .constat strong { display: block; font: 600 26px/1.25 var(--display); }
+  .constat small { display: block; margin-top: 4px; font-size: 20px; line-height: 1.35; color: var(--muted); }
+
+  /* Scène 7 : Windows, macOS et Vagrant */
+  .ailleurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .sys { display: flex; flex-direction: column; gap: 14px; min-height: 400px; padding: 28px 30px 26px; color: var(--c); }
+  .sys .ico { width: 116px; height: 80px; }
+  .sys strong { display: block; font: 700 36px/1.15 var(--display); color: var(--fg); }
+  .sys p { margin: 0; font-size: 23px; line-height: 1.4; color: var(--muted); }
+  .astuce { margin-top: auto; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px 16px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--c) 60%, var(--line-2)); font-size: 21px; color: var(--muted); }
+  .astuce .puce { height: 44px; font-size: 22px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-telechargement" viewBox="54 10 92 80"><path d="M100 18v44M84 48l16 16 16-16"/><path d="M62 70v12h76V70"/></symbol>
+    <symbol id="i-conteneur" viewBox="46 22 108 60"><rect x="52" y="30" width="96" height="44" rx="3"/><path d="M64 36v32M76 36v32M88 36v32M100 36v32M112 36v32M124 36v32M136 36v32"/></symbol>
+    <symbol id="i-portable" viewBox="2 2 96 66"><rect x="20" y="10" width="60" height="38" rx="4"/><path d="M8 60h84l-7-12H15z"/></symbol>
+    <symbol id="i-serveur" viewBox="60 10 80 82"><rect x="68" y="16" width="64" height="70" rx="5"/><path d="M78 30h28M78 42h28M78 54h28"/><circle cx="120" cy="30" r="2.5"/><circle cx="120" cy="42" r="2.5"/><path d="M78 72h44"/></symbol>
+    <symbol id="i-terminal" viewBox="48 12 104 76"><rect x="54" y="18" width="92" height="64" rx="6"/><path d="M54 32h92"/><circle cx="63" cy="25" r="2"/><circle cx="71" cy="25" r="2"/><path d="M68 50l10 8-10 8M86 66h22"/></symbol>
+    <symbol id="i-engrenage" viewBox="62 12 76 76"><circle cx="100" cy="50" r="12"/><path d="M100 18v10M100 72v10M68 50h10M122 50h10M77 27l7 7M116 66l7 7M77 73l7-7M116 34l7-7"/><circle cx="100" cy="50" r="24"/></symbol>
+    <symbol id="i-boites" viewBox="34 28 132 44"><rect x="40" y="36" width="34" height="28" rx="3"/><rect x="83" y="36" width="34" height="28" rx="3"/><rect x="126" y="36" width="34" height="28" rx="3"/><path d="M74 50h9M117 50h9"/></symbol>
+    <symbol id="i-fenetres" viewBox="12 4 76 62"><rect x="20" y="10" width="60" height="50" rx="4"/><path d="M50 10v50M20 35h60"/></symbol>
+    <symbol id="i-vm" viewBox="6 2 88 72"><rect x="12" y="8" width="76" height="50" rx="5"/><path d="M36 68h28M50 58v10"/><rect x="32" y="20" width="36" height="26" rx="3"/><path d="M32 28h36"/></symbol>
+  </defs>
+</svg>
+
+<!-- 1. Ouverture -->
+<section class="scene s-ouverture" data-titre="Ouverture" data-duree="10">
+  <p class="narration">Module 2. Installer Docker : sur un poste de travail avec Docker Desktop, ou sur un serveur, en ligne de commande.</p>
+  <div class="o-texte">
+    <span class="s-kicker" data-a="fondu" style="--t:.3s">420-4D4 · Serveurs Internet · module <b>02</b></span>
+    <h1><span data-a="monte" style="--t:.5s"><b class="c-cyan" style="font-weight:inherit">I</b>nstallation</span><small data-a="monte" style="--t:1s">de <b class="c-amber" style="font-weight:inherit">D</b>ocker</small></h1>
+    <p data-a="monte" style="--t:1.7s">Sur un poste de travail ou sur un serveur : mettre Docker en marche.</p>
+  </div>
+  <svg class="o-dessin flotte" viewBox="0 0 600 520" aria-hidden="true">
+    <ellipse class="ombre" cx="300" cy="470" rx="230" ry="16" data-a="fondu" style="--t:2.2s"/>
+    <path class="trait k-cyan" pathLength="1" data-a="trace" style="--t:2.2s; --d:.9s" d="M90 340v96h420v-96"/>
+    <g class="k-violet">
+      <path class="trait" pathLength="1" data-a="trace" style="--t:3s; --d:.7s" d="M300 40v180"/>
+      <path class="trait" pathLength="1" data-a="trace" style="--t:3.6s; --d:.4s" d="M244 170l56 56 56-56"/>
+    </g>
+    <g class="k-amber" data-a="empile" style="--t:4.2s">
+      <rect class="boite" x="170" y="296" width="260" height="110" rx="9"/>
+      <path class="fin" d="M204 316v70M238 316v70M272 316v70M306 316v70M340 316v70M374 316v70M408 316v70"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 2. Deux chemins -->
+<section class="scene" data-titre="Deux chemins" data-duree="22">
+  <p class="narration">Il y a deux façons d'installer Docker. Sur un poste de travail, Docker Desktop : une application à télécharger, pour Windows, macOS et Linux. Sur un serveur, sans interface graphique, on installe le moteur Docker en ligne de commande. C'est le chemin que suit le document.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le point de départ</span>
+    <h2 data-a="monte" style="--t:.3s">Deux chemins vers Docker</h2>
+  </header>
+  <div class="chemins">
+    <article class="chemin panneau k-violet" data-a="monte" style="--t:3.4s">
+      <span class="etq">Sur un poste de travail</span>
+      <div class="tete"><svg class="ico"><use href="#i-portable"/></svg><div><strong>Docker Desktop</strong><small>une application à télécharger</small></div></div>
+      <p data-a="fondu" style="--t:5.6s">Un installateur, une interface graphique : tout est prêt en quelques minutes.</p>
+      <div class="puces">
+        <span class="puce" data-a="zoom" style="--t:8.4s">Windows</span>
+        <span class="puce" data-a="zoom" style="--t:9s">macOS</span>
+        <span class="puce" data-a="zoom" style="--t:9.6s">Linux</span>
+      </div>
+    </article>
+    <article class="chemin panneau k-cyan" data-a="monte" style="--t:11.2s">
+      <i class="halo" data-a="allume" style="--t:18.4s"></i>
+      <span class="puce pleine choix" data-a="zoom" style="--t:18.4s">le chemin du document</span>
+      <span class="etq">Sur un serveur</span>
+      <div class="tete"><svg class="ico"><use href="#i-serveur"/></svg><div><strong>Le moteur Docker</strong><small>Docker Engine</small></div></div>
+      <p data-a="fondu" style="--t:12.6s">Pas d'interface graphique : tout s'installe et se gère au terminal.</p>
+      <div class="puces">
+        <span class="puce" data-a="zoom" style="--t:15.4s">en ligne de commande</span>
+        <span class="puce" data-a="zoom" style="--t:16s">Ubuntu Server</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 3. Sous Ubuntu, quatre étapes -->
+<section class="scene" data-titre="Sous Ubuntu, quatre étapes" data-duree="25">
+  <p class="narration">Sous Ubuntu, l'installation tient en quatre étapes. On retire d'abord les anciennes versions. On ajoute la clé officielle de Docker, puis son dépôt aux sources d'apt : c'est de là que viendra la version à jour. Enfin, on installe trois paquets : le moteur, le client et containerd.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">l'installation manuelle</span>
+    <h2 data-a="monte" style="--t:.3s">Sous Ubuntu, quatre étapes</h2>
+  </header>
+  <div class="s3">
+    <div class="pas">
+      <div class="etape k-red" data-a="gauche" style="--t:4.2s"><span class="num">1</span><div><strong>Retirer les anciennes versions</strong><small>docker.io, podman-docker…</small></div></div>
+      <div class="etape k-amber" data-a="gauche" style="--t:7.2s"><span class="num">2</span><div><strong>Ajouter la clé de Docker</strong><small>elle garantit l'origine des paquets</small></div></div>
+      <div class="etape k-violet" data-a="gauche" style="--t:10.2s"><span class="num">3</span><div><strong>Ajouter le dépôt de Docker</strong><small>dans les sources d'apt : la version à jour</small></div></div>
+      <div class="etape k-cyan" data-a="gauche" style="--t:16.6s"><span class="num">4</span><div><strong>Installer trois paquets</strong><small>le moteur, le client et containerd</small></div></div>
+    </div>
+    <div class="terminal" data-a="monte" style="--t:.8s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>ubuntu · terminal</span></div>
+      <div class="lignes">
+        <span class="rem" data-a="fondu" style="--t:4.4s"># 1 · les anciennes versions</span>
+        <span class="cmd" data-a="fondu" style="--t:4.6s"><span data-a="tape" style="--t:4.8s; --d:1s">sudo apt remove docker.io docker-compose podman-docker …</span></span>
+        <span class="rem" data-a="fondu" style="--t:7.4s"># 2 · la clé officielle</span>
+        <span class="cmd" data-a="fondu" style="--t:7.6s"><span data-a="tape" style="--t:7.8s; --d:1s">sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg \</span></span>
+        <span class="suite" data-a="fondu" style="--t:8.8s">       -o /etc/apt/keyrings/docker.asc</span>
+        <span class="rem" data-a="fondu" style="--t:10.4s"># 3 · le dépôt de Docker</span>
+        <span class="cmd" data-a="fondu" style="--t:10.6s"><span data-a="tape" style="--t:10.8s; --d:1s">sudo tee /etc/apt/sources.list.d/docker.sources</span></span>
+        <span class="cmd" data-a="fondu" style="--t:13.2s"><span data-a="tape" style="--t:13.4s; --d:.5s">sudo apt update</span></span>
+        <span class="rem" data-a="fondu" style="--t:16.8s"># 4 · l'installation</span>
+        <span class="cmd" data-a="fondu" style="--t:17s"><span data-a="tape" style="--t:17.2s; --d:1.1s">sudo apt install <mark class="k-violet" data-a="surligne" style="--t:19.6s">docker-ce</mark> <mark class="k-cyan" data-a="surligne" style="--t:20.6s">docker-ce-cli</mark> <mark class="k-amber" data-a="surligne" style="--t:21.6s">containerd.io</mark></span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Trois paquets, trois rôles -->
+<section class="scene" data-titre="Trois paquets, trois rôles" data-duree="19">
+  <p class="narration">Trois paquets, trois rôles. Le client : c'est la commande docker, celle que l'on tape. Le moteur : un service qui tourne en arrière-plan et reçoit les demandes du client. Et containerd, qui exécute les conteneurs.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">ce qui vient d'être installé</span>
+    <h2 data-a="monte" style="--t:.3s">Trois paquets, trois rôles</h2>
+  </header>
+  <div class="s4">
+    <div class="chaine">
+      <div class="noeud k-cyan" data-a="zoom" style="--t:2.8s"><svg class="ico"><use href="#i-terminal"/></svg><strong>Le client</strong><small>docker-ce-cli</small><em>la commande docker</em></div>
+      <div class="lien k-cyan"><code data-a="fondu" style="--t:10.4s">demande</code><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:10.4s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:10.9s" d="M100 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-violet" data-a="zoom" style="--t:7.2s"><svg class="ico"><use href="#i-engrenage"/></svg><strong>Le moteur</strong><small>docker-ce</small><em>un service, en arrière-plan</em></div>
+      <div class="lien k-violet"><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:13.6s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:14.1s" d="M100 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-amber" data-a="zoom" style="--t:14.2s"><svg class="ico"><use href="#i-boites"/></svg><strong>containerd</strong><small>containerd.io</small><em>exécute les conteneurs</em></div>
+      <div class="lien k-green"><svg viewBox="0 0 120 28"><path pathLength="1" data-a="trace" style="--t:15.4s; --d:.6s" d="M4 14h108"/><path data-a="fondu" style="--t:15.9s" d="M100 4l13 10-13 10"/></svg></div>
+      <div class="noeud k-green" data-a="zoom" style="--t:16s"><svg class="ico"><use href="#i-conteneur"/></svg><strong>Les conteneurs</strong><small>hello-world, nginx…</small><em>vos applications</em></div>
+    </div>
+    <p class="service" data-a="monte" style="--t:8.6s"><code class="puce k-violet">systemd</code>démarre le moteur avec le serveur : il est toujours prêt à recevoir des commandes</p>
+  </div>
+</section>
+
+<!-- 5. Vérifier -->
+<section class="scene" data-titre="Vérifier l'installation" data-duree="14">
+  <p class="narration">On vérifie. systemctl status montre un service actif, relancé à chaque démarrage du serveur. Et docker --version confirme que le client est installé.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le contrôle</span>
+    <h2 data-a="monte" style="--t:.3s">Vérifier l'installation</h2>
+  </header>
+  <div class="essai">
+    <div class="terminal" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>ubuntu · terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:1.4s; --d:.9s">sudo systemctl status docker</span></span>
+        <span class="out ok" data-a="fondu" style="--t:2.6s">● docker.service - Docker Application Container Engine</span>
+        <span class="out" data-a="fondu" style="--t:2.8s">     Loaded: loaded (…/docker.service; <mark class="k-amber" data-a="surligne" style="--t:5.6s">enabled</mark>)</span>
+        <span class="out" data-a="fondu" style="--t:3s">     Active: <mark class="k-green" data-a="surligne" style="--t:3.8s">active (running)</mark></span>
+        <span class="cmd" data-a="fondu" style="--t:8.4s"><span data-a="tape" style="--t:8.6s; --d:.7s">docker --version</span></span>
+        <span class="out ton k-cyan" data-a="fondu" style="--t:9.6s">Docker version 28.5.1, build …</span>
+      </div>
+    </div>
+    <div class="constats">
+      <div class="constat k-green" data-a="droite" style="--t:3.8s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Le service est actif</strong><small>active (running)</small></div></div>
+      <div class="constat k-amber" data-a="droite" style="--t:5.6s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Il repart au démarrage</strong><small>enabled</small></div></div>
+      <div class="constat k-cyan" data-a="droite" style="--t:9.8s"><span class="rond"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Le client répond</strong><small>docker --version</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Docker sans sudo -->
+<section class="scene" data-titre="Docker sans sudo" data-duree="23">
+  <p class="narration">Premier essai : docker run hello-world. Permission refusée. Le moteur n'obéit qu'à root et aux membres du groupe docker. On ajoute donc son utilisateur à ce groupe, avec usermod, puis on recharge le groupe avec newgrp. Cette fois, hello-world répond.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">le premier conteneur</span>
+    <h2 data-a="monte" style="--t:.3s">Docker sans <em>sudo</em></h2>
+  </header>
+  <div class="essai">
+    <div class="terminal" data-a="monte" style="--t:.7s">
+      <div class="fen-barre"><i></i><i></i><i></i><span>ubuntu · terminal</span></div>
+      <div class="lignes">
+        <span class="cmd"><span data-a="tape" style="--t:1.4s; --d:.9s">docker run hello-world</span></span>
+        <span class="out ko" data-a="fondu" style="--t:3.6s">permission denied while trying to connect</span>
+        <span class="out ko" data-a="fondu" style="--t:3.6s">to the Docker daemon socket</span>
+        <span class="cmd" data-a="fondu" style="--t:11.4s"><span data-a="tape" style="--t:11.6s; --d:1s">sudo usermod -aG docker $USER</span></span>
+        <span class="cmd" data-a="fondu" style="--t:15.6s"><span data-a="tape" style="--t:15.8s; --d:.6s">newgrp docker</span></span>
+        <span class="cmd" data-a="fondu" style="--t:18.6s"><span data-a="tape" style="--t:18.8s; --d:.8s">docker run hello-world</span></span>
+        <span class="out ok" data-a="fondu" style="--t:20s">Hello from Docker!</span>
+      </div>
+    </div>
+    <div class="constats">
+      <div class="carte k-red" data-a="droite" style="--t:5.8s"><code class="puce">/var/run/docker.sock</code><div><strong>La porte du moteur</strong><small>ouverte à root et au groupe docker, à personne d'autre</small></div></div>
+      <div class="carte k-amber" data-a="droite" style="--t:11.8s"><code class="puce">usermod -aG docker</code><div><strong>Entrer dans le groupe docker</strong><small>l'utilisateur courant en devient membre</small></div></div>
+      <div class="carte k-green" data-a="droite" style="--t:16s"><code class="puce">newgrp docker</code><div><strong>Recharger le groupe</strong><small>sans fermer la session</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Windows, macOS et Vagrant -->
+<section class="scene" data-titre="Windows, macOS et Vagrant" data-duree="21">
+  <p class="narration">Sous Windows et sous macOS, on installe Docker Desktop, en suivant les instructions officielles. Sous Windows, si Docker Desktop n'en finit plus de démarrer, une mise à jour de WSL règle souvent le problème. Autre possibilité : une machine virtuelle Ubuntu, créée avec Vagrant.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">sur les autres postes</span>
+    <h2 data-a="monte" style="--t:.3s">Windows, macOS et Vagrant</h2>
+  </header>
+  <div class="ailleurs">
+    <article class="sys panneau k-violet" data-a="monte" style="--t:.8s">
+      <svg class="ico"><use href="#i-fenetres"/></svg>
+      <strong>Windows</strong>
+      <p>Docker Desktop, qui s'appuie sur WSL.</p>
+      <div class="astuce" data-a="monte" style="--t:7.4s">Démarrage sans fin?<code class="puce" data-a="zoom" style="--t:10.4s">wsl --update</code></div>
+    </article>
+    <article class="sys panneau k-cyan" data-a="monte" style="--t:1.2s">
+      <svg class="ico"><use href="#i-portable"/></svg>
+      <strong>macOS</strong>
+      <p>Docker Desktop, en suivant les instructions officielles.</p>
+      <div class="astuce" data-a="monte" style="--t:4.2s">Les instructions<code class="puce">docs.docker.com</code></div>
+    </article>
+    <article class="sys panneau k-amber" data-a="monte" style="--t:14.8s">
+      <svg class="ico"><use href="#i-vm"/></svg>
+      <strong>Vagrant</strong>
+      <p>Une machine virtuelle Ubuntu, avec Docker déjà installé.</p>
+      <div class="astuce" data-a="monte" style="--t:16.4s">Sa recette, dans un fichier<code class="puce">Vagrantfile</code></div>
+    </article>
+  </div>
+</section>
+
+<!-- 8. À retenir -->
+<section class="scene" data-titre="À retenir" data-duree="20">
+  <p class="narration">À retenir. Docker Desktop pour le poste de travail; le moteur, en ligne de commande, pour un serveur. Sous Ubuntu : la clé, le dépôt, puis trois paquets. Pour travailler sans sudo : le groupe docker. Les commandes complètes sont dans le document 2.</p>
+  <header class="s-tete">
+    <span class="s-kicker" data-a="fondu" style="--t:.2s">en résumé</span>
+    <h2 data-a="monte" style="--t:.3s">À retenir</h2>
+  </header>
+  <div class="s-bilan">
+    <ul class="retenir">
+      <li class="k-violet" data-a="gauche" style="--t:1.4s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:1.8s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Docker Desktop : le poste de travail</strong><small>Windows, macOS et Linux</small></div></li>
+      <li class="k-cyan" data-a="gauche" style="--t:4.4s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:4.8s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Le moteur Docker : le serveur</strong><small>tout se fait en ligne de commande</small></div></li>
+      <li class="k-amber" data-a="gauche" style="--t:8.2s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:8.6s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Sous Ubuntu : la clé, le dépôt, trois paquets</strong><small><code>docker-ce</code>, <code>docker-ce-cli</code>, <code>containerd.io</code></small></div></li>
+      <li class="k-green" data-a="gauche" style="--t:12s"><span class="rond"><svg viewBox="0 0 24 24"><path pathLength="1" data-a="trace" style="--t:12.4s; --d:.5s" d="M5 12.5l4.5 4.5L19 7"/></svg></span><div><strong>Sans sudo : le groupe docker</strong><small><code>usermod -aG docker $USER</code>, puis <code>newgrp docker</code></small></div></li>
+    </ul>
+    <div class="fiche" data-a="zoom" style="--t:15.2s">
+      <div class="vignette"><b>02</b><svg class="ico"><use href="#i-telechargement"/></svg></div>
+      <div class="info"><strong>Installation de Docker</strong><small>Le document complet : toutes les commandes, et un quiz de compréhension</small></div>
+    </div>
+  </div>
+</section>
